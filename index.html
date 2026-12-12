@@ -7,7 +7,7 @@
       name="description"
       content="Nifty Steps School - Premier primary and secondary school in Lagos, Nigeria offering an integrated British-Nigerian curriculum from Nursery to Senior Secondary. Crescat Scientia; Vita Excolatur."
     />
-    <meta name="theme-color" content="#011f7b" />
+    <meta name="theme-color" content="#ffffff" id="themeColorMeta" />
     <meta
       property="og:title"
       content="Nifty Steps School | Primary & College"
@@ -32,11 +32,11 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <!-- Google Fonts: Poppins & Inter -->
+    <!-- Google Fonts: Manrope (headings) & DM Sans (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -49,34 +49,47 @@
               brand: {
                 blue: "#011f7b",
                 blueDark: "#011653",
-                blueDarker: "#010e3d",
-                blueSoft: "#e8edfb",
+                blueDarker: "#071347",
+                blueSoft: "#eceff6",
                 gold: "#f0ad0e",
                 goldDark: "#c98f02",
-                goldSoft: "#fff3cf",
+                goldSoft: "#eceff4",
                 navy: "#0F2537",
               },
-              /* Navy-tinted replacement for Tailwind's default gray "slate"
-                 scale, so every existing dark:bg-slate-900, dark:border-slate-800,
-                 dark:text-slate-300, etc. class renders as a cohesive brand-navy
-                 tone in dark mode instead of a generic, disconnected gray. */
+              /* Blue-tinted slate scale. 50-600 are the light-mode surfaces,
+                 borders and text; 700-950 are the dark-mode "blue team"
+                 surfaces, so every existing dark:bg-slate-900 etc. renders
+                 as a deep school blue instead of a neutral grey. */
               slate: {
-                50: "#f5f7fb",
-                100: "#e9edf6",
-                200: "#d2d9ea",
-                300: "#aab4cf",
-                400: "#7c88ac",
-                500: "#5c6790",
-                600: "#454f74",
-                700: "#333c5c",
-                800: "#1d2440",
-                900: "#12172e",
-                950: "#080a17",
+                50: "#f6f8fd",
+                100: "#eceff8",
+                200: "#d9dfef",
+                300: "#b4bedc",
+                400: "#8a97c2",
+                500: "#65729f",
+                600: "#46528a",
+                700: "#2a3777",
+                800: "#1b2236",
+                900: "#121727",
+                950: "#0b0e18",
               },
             },
             fontFamily: {
-              heading: ["Poppins", "sans-serif"],
-              body: ["Inter", "sans-serif"],
+              heading: ["Manrope", "sans-serif"],
+              body: ["DM Sans", "sans-serif"],
+            },
+            borderRadius: {
+              lg: "0.875rem",
+              xl: "1.125rem",
+              "2xl": "1.5rem",
+              "3xl": "2rem",
+            },
+            boxShadow: {
+              sm: "0 1px 2px rgba(7, 19, 71, 0.06)",
+              md: "0 6px 16px -6px rgba(7, 19, 71, 0.18)",
+              lg: "0 14px 30px -12px rgba(7, 19, 71, 0.22)",
+              xl: "0 22px 44px -18px rgba(7, 19, 71, 0.28)",
+              "2xl": "0 30px 60px -24px rgba(7, 19, 71, 0.36)",
             },
           },
         },
@@ -99,52 +112,53 @@
     <style type="text/tailwindcss">
       @layer components {
         .btn-gold {
-          @apply inline-flex items-center justify-center gap-2 bg-brand-gold text-brand-blueDarker font-bold text-sm px-5 py-2.5 rounded-lg shadow-md hover:bg-brand-goldDark transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/60;
+          @apply inline-flex items-center justify-center gap-2 bg-brand-gold text-brand-blueDarker font-bold text-sm px-5 py-2.5 rounded-full hover:bg-brand-goldDark transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/60;
         }
+        /* Primary action: navy in light mode, gold in dark mode */
         .btn-blue {
-          @apply inline-flex items-center justify-center gap-2 bg-brand-blue text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow-md hover:bg-brand-blueDark transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/60 dark:bg-brand-blue dark:hover:bg-blue-900;
+          @apply inline-flex items-center justify-center gap-2 bg-brand-blue text-white font-bold text-sm px-5 py-2.5 rounded-full hover:bg-brand-blueDark transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/60 dark:bg-brand-gold dark:text-brand-blueDarker dark:hover:bg-brand-goldDark;
         }
         .btn-outline-light {
-          @apply inline-flex items-center justify-center gap-2 border border-slate-400/60 text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-white/10 hover:border-white transition-all duration-200;
+          @apply inline-flex items-center justify-center gap-2 border border-white/40 text-white font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-white/10 hover:border-white transition-all duration-200;
         }
         .btn-outline {
-          @apply inline-flex items-center justify-center gap-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold text-sm px-5 py-2.5 rounded-lg hover:border-brand-gold hover:text-brand-blue dark:hover:text-brand-gold transition-all duration-200;
+          @apply inline-flex items-center justify-center gap-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold text-sm px-5 py-2.5 rounded-full hover:border-brand-blue hover:text-brand-blue dark:hover:border-brand-gold dark:hover:text-brand-gold transition-all duration-200;
         }
         .card {
-          @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-sm dark:shadow-black/20;
+          @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm;
         }
         .card-hover {
-          @apply transition-all duration-300 hover:shadow-lg hover:shadow-brand-blue/10 dark:hover:shadow-black/30 hover:-translate-y-0.5 hover:border-slate-300 dark:hover:border-slate-700;
+          @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 hover:border-slate-300 dark:hover:border-slate-700;
         }
         .input {
-          @apply w-full p-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/60 text-slate-800 dark:text-slate-100 text-sm outline-none focus:ring-2 focus:ring-brand-gold/70 placeholder:text-slate-400 dark:placeholder:text-slate-500;
+          @apply w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/60 text-slate-800 dark:text-slate-100 text-sm outline-none focus:border-brand-blue dark:focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/60 placeholder:text-slate-400 dark:placeholder:text-slate-500;
         }
         .label {
-          @apply block font-semibold text-slate-700 dark:text-slate-300 mb-1 text-xs sm:text-sm;
+          @apply block font-semibold text-slate-700 dark:text-slate-300 mb-1.5 text-xs sm:text-sm;
         }
         .kicker {
-          @apply inline-flex items-center gap-2 font-bold text-[11px] sm:text-xs uppercase tracking-widest text-brand-goldDark dark:text-brand-gold;
+          @apply inline-flex items-center gap-2.5 font-semibold text-xs sm:text-[13px] text-brand-blue dark:text-brand-gold;
         }
         .h-section {
-          @apply font-heading text-2xl sm:text-4xl font-bold text-brand-blue dark:text-white leading-tight;
+          @apply font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-brand-blue dark:text-white leading-tight;
         }
         .body-text {
           @apply text-slate-600 dark:text-slate-400 leading-relaxed;
         }
         .icon-tile {
-          @apply w-12 h-12 rounded-xl flex items-center justify-center text-xl shrink-0;
+          @apply w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0;
         }
         .page-banner {
-          @apply relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-blue to-brand-blueDarker dark:from-brand-blueDarker dark:to-slate-950 text-white p-8 sm:p-12 shadow-lg shadow-brand-blueDarker/30;
+          @apply relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-blue to-brand-blueDarker dark:from-slate-800 dark:to-slate-950 text-white p-8 sm:p-12 shadow-lg;
         }
         .banner-title {
-          @apply font-heading text-3xl sm:text-5xl font-extrabold mt-2 mb-4;
+          @apply font-heading text-3xl sm:text-5xl font-extrabold tracking-tight mt-2 mb-4;
         }
         .section-alt {
-          @apply bg-slate-100/80 dark:bg-slate-900/60;
+          @apply bg-slate-50 dark:bg-slate-900/50;
         }
         .nav-link {
-          @apply text-slate-100/90 dark:text-slate-200 hover:text-white font-medium text-sm px-3 py-2 rounded-md transition-colors;
+          @apply text-slate-600 dark:text-slate-300 hover:text-brand-blue dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 font-semibold text-sm px-3.5 py-2 rounded-full transition-colors;
         }
         .tab-btn {
           @apply flex items-center gap-2 whitespace-nowrap border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-brand-blue dark:hover:text-brand-gold font-semibold text-xs sm:text-sm pb-3 px-2 sm:px-3 transition-colors;
@@ -153,10 +167,10 @@
           @apply border-brand-gold text-brand-blue dark:text-brand-gold font-bold;
         }
         .pill {
-          @apply px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-wider;
+          @apply px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold;
         }
         .th-cell {
-          @apply p-3 font-semibold uppercase text-[11px] tracking-wider;
+          @apply p-3 font-semibold text-xs;
         }
         .td-cell {
           @apply p-3;
@@ -173,16 +187,20 @@
         color-scheme: dark;
       }
       body {
-        font-family: "Inter", sans-serif;
+        font-family: "DM Sans", system-ui, sans-serif;
       }
       /* Refined focus outline: less neon than the default Tailwind ring,
          consistent across light and dark */
       :focus-visible {
-        outline: 2px solid #c98f02;
+        outline: 2px solid #f0ad0e;
         outline-offset: 2px;
       }
-      .font-heading {
-        font-family: "Poppins", sans-serif;
+      .font-heading,
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Manrope", system-ui, sans-serif;
       }
 
       /* Custom scrollbar */
@@ -201,17 +219,28 @@
         background: #010e3d;
       }
       .dark ::-webkit-scrollbar-thumb {
-        background: #333c5c;
+        background: #2a3350;
       }
       .dark ::-webkit-scrollbar-thumb:hover {
-        background: #454f74;
+        background: #3d4870;
       }
 
-      /* Active nav underline (kept as plain CSS for the inset bar) */
+      /* Active nav pill */
       .nav-link.active {
+        color: #011f7b;
+        background: #e8edfb;
+      }
+      .dark .nav-link.active {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .mobile-nav-item.is-active {
+        color: #011f7b;
+        background: #e8edfb;
+      }
+      .dark .mobile-nav-item.is-active {
         color: #f0ad0e;
         background: rgba(255, 255, 255, 0.1);
-        box-shadow: inset 0 -2px 0 #f0ad0e;
       }
 
       /* Decorative dotted pattern for banners */
@@ -293,10 +322,434 @@
           transform: translateX(-50%);
         }
       }
+
+      /* ============================================================
+         Event-site look: soft, airy, rounded, sentence-case labels
+         ============================================================ */
+      body {
+        -webkit-font-smoothing: antialiased;
+      }
+      /* Deep-blue glow behind the page in dark mode */
+      html.dark body {
+        background-image:
+          radial-gradient(
+            900px 520px at 85% -8%,
+            rgba(46, 90, 230, 0.16),
+            transparent 65%
+          ),
+          radial-gradient(
+            700px 480px at -5% 30%,
+            rgba(20, 41, 122, 0.3),
+            transparent 70%
+          );
+        background-attachment: fixed;
+      }
+      /* Labels read as sentence case rather than tracked capitals */
+      .uppercase {
+        text-transform: none !important;
+      }
+      .tracking-wider,
+      .tracking-widest {
+        letter-spacing: 0.01em;
+      }
+
+      /* ============================================================
+         LIGHT MODE = white + grey (blue text kept).
+         Dark mode keeps the blue + gold look untouched.
+         ============================================================ */
+      html:not(.dark) {
+        --grey-band: #f1f3f9;
+        --grey-line: #d9dfef;
+      }
+      /* Big blue bands/banners become light grey panels with blue text */
+      html:not(.dark) .band,
+      html:not(.dark) .page-banner {
+        background: var(--grey-band);
+        background-image: none;
+        color: #46528a;
+        border-color: var(--grey-line);
+      }
+      html:not(.dark) .page-banner {
+        border: 1px solid var(--grey-line);
+        box-shadow: 0 1px 2px rgba(7, 19, 71, 0.05);
+      }
+      html:not(.dark) .band [class*="text-white"],
+      html:not(.dark) .page-banner [class*="text-white"],
+      html:not(.dark) .band[class*="text-white"] {
+        color: #011f7b;
+      }
+      html:not(.dark) .band [class*="text-slate-"],
+      html:not(.dark) .page-banner [class*="text-slate-"],
+      html:not(.dark) .band [class*="text-white/"] {
+        color: #46528a;
+      }
+      html:not(.dark) .band [class*="bg-white/"] {
+        background: #ffffff;
+      }
+      html:not(.dark) .band [class*="border-white/"] {
+        border-color: var(--grey-line);
+      }
+      html:not(.dark) .band .banner-pattern,
+      html:not(.dark) .page-banner .banner-pattern,
+      html:not(.dark) .banner-pattern {
+        background-image: radial-gradient(
+          rgba(1, 31, 123, 0.07) 1.5px,
+          transparent 1.5px
+        );
+      }
+      /* Buttons sitting on a band: navy primary, outlined secondary */
+      html:not(.dark) .band .btn-gold,
+      html:not(.dark) .band button.bg-brand-gold,
+      html:not(.dark) .page-banner .btn-gold {
+        background: #011f7b;
+        color: #ffffff;
+      }
+      html:not(.dark) .band .btn-gold:hover,
+      html:not(.dark) .band button.bg-brand-gold:hover {
+        background: #011653;
+      }
+      html:not(.dark) .band .btn-outline-light,
+      html:not(.dark) .page-banner .btn-outline-light {
+        border-color: #b4bedc;
+        color: #011f7b;
+      }
+      html:not(.dark) .band .btn-outline-light:hover,
+      html:not(.dark) .page-banner .btn-outline-light:hover {
+        background: #ffffff;
+        border-color: #011f7b;
+      }
+      /* Icon tiles on bands: white tile, blue icon */
+      html:not(.dark) .band div.bg-brand-gold {
+        background: #ffffff;
+        color: #011f7b;
+        border: 1px solid var(--grey-line);
+      }
+      /* Table headers */
+      html:not(.dark) thead.bg-brand-blue {
+        background: #eceff6;
+        color: #011f7b;
+      }
+
+      /* Gold -> grey in light mode (action buttons become navy so they stay clearly clickable) */
+      html:not(.dark) .bg-brand-gold,
+      html:not(.dark) .hover\:bg-brand-gold:hover {
+        background-color: #dfe3ee;
+        color: #011f7b;
+      }
+      html:not(.dark) .btn-gold,
+      html:not(.dark) button.bg-brand-gold {
+        background-color: #011f7b;
+        color: #ffffff;
+      }
+      html:not(.dark) .btn-gold:hover,
+      html:not(.dark) button.bg-brand-gold:hover {
+        background-color: #011653;
+      }
+      html:not(.dark) .bg-brand-goldDark,
+      html:not(.dark) .hover\:bg-brand-goldDark:hover {
+        background-color: #cfd5e5;
+      }
+      html:not(.dark) .page-banner h1,
+      html:not(.dark) .page-banner h2,
+      html:not(.dark) .page-banner .banner-title,
+      html:not(.dark) .band h2,
+      html:not(.dark) .band h3,
+      html:not(.dark) .band h4 {
+        color: #011f7b;
+      }
+      html:not(.dark) .text-brand-gold,
+      html:not(.dark) .text-brand-goldDark {
+        color: #46528a;
+      }
+      html:not(.dark) .hover\:text-brand-gold:hover,
+      html:not(.dark) .hover\:text-brand-goldDark:hover,
+      html:not(.dark) .group:hover .group-hover\:text-brand-gold {
+        color: #011f7b;
+      }
+      html:not(.dark) .bg-brand-blue:not(.band) .text-brand-gold,
+      html:not(.dark) .bg-brand-blue:not(.band).text-brand-gold,
+      html:not(.dark) .bg-slate-800.text-brand-gold,
+      html:not(.dark) thead .text-brand-gold {
+        color: #ffffff;
+      }
+      html:not(.dark) .bg-slate-800 {
+        background-color: #5b6480;
+      }
+      html:not(.dark) .border-brand-gold,
+      html:not(.dark) [class~="border-brand-gold/30"],
+      html:not(.dark) [class~="border-brand-gold/40"],
+      html:not(.dark) .\!border-brand-gold\/50,
+      html:not(.dark) .border-brand-gold\/50 {
+        border-color: #b4bedc !important;
+      }
+      html:not(.dark) .hover\:border-brand-gold:hover,
+      html:not(.dark) .hover\:border-brand-gold\/60:hover {
+        border-color: #8a97c2;
+      }
+      html:not(.dark) [class*="ring-brand-gold/"] {
+        --tw-ring-color: #d2d9ea;
+      }
+      html:not(.dark) .tab-btn.active {
+        border-color: #011f7b;
+      }
+      html:not(.dark) .kicker::before {
+        background: #b4bedc;
+      }
+      html:not(.dark) .input:focus {
+        --tw-ring-color: rgba(1, 31, 123, 0.25);
+      }
+      html:not(.dark) :focus-visible {
+        outline-color: #011f7b;
+      }
+      html:not(.dark) body ::selection {
+        background: #d9dfef;
+        color: #011f7b;
+      }
+      html:not(.dark) .timeline-container::before {
+        background: linear-gradient(180deg, #011f7b 0%, #b4bedc 100%);
+      }
+      /* Hero accents in light mode */
+      html:not(.dark) .hero-glow {
+        background:
+          radial-gradient(
+            600px 380px at 88% 12%,
+            rgba(120, 135, 180, 0.14),
+            transparent 70%
+          ),
+          radial-gradient(
+            700px 420px at 8% 0%,
+            rgba(1, 31, 123, 0.05),
+            transparent 70%
+          );
+      }
+      html:not(.dark) .hero-ticket {
+        background: #e6e9f2;
+        color: #011f7b;
+        outline-color: rgba(1, 31, 123, 0.3);
+        box-shadow: 0 12px 24px -12px rgba(7, 19, 71, 0.35);
+      }
+
+      /* Small gold dash before section kickers */
+      .kicker::before {
+        content: "";
+        width: 18px;
+        height: 2px;
+        border-radius: 2px;
+        background: #f0ad0e;
+        flex-shrink: 0;
+      }
+
+      /* ---------- School crest: white matte, gold (dark) / grey (light) outline ---------- */
+      :root {
+        --crest-ring: #a3abc0;
+      }
+      html.dark {
+        --crest-ring: #f0ad0e;
+      }
+      .crest,
+      .crest-img {
+        background: #ffffff;
+        border: 2.5px solid var(--crest-ring);
+        border-radius: 9999px;
+        padding: 3px;
+        box-shadow: 0 8px 18px -8px rgba(7, 19, 71, 0.45);
+        transition: border-color 0.3s ease;
+      }
+      .crest {
+        overflow: hidden;
+        display: inline-block;
+      }
+      .crest img {
+        border-radius: 9999px;
+        object-fit: contain;
+      }
+
+      /* ---------- Hero ---------- */
+      .hero-glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            600px 380px at 88% 12%,
+            rgba(240, 173, 14, 0.14),
+            transparent 70%
+          ),
+          radial-gradient(
+            700px 420px at 8% 0%,
+            rgba(1, 31, 123, 0.08),
+            transparent 70%
+          );
+      }
+      .dark .hero-glow {
+        background:
+          radial-gradient(
+            640px 420px at 88% 10%,
+            rgba(60, 110, 255, 0.22),
+            transparent 70%
+          ),
+          radial-gradient(
+            700px 420px at 0% 0%,
+            rgba(26, 53, 146, 0.35),
+            transparent 70%
+          );
+      }
+      .hero-title em {
+        font-style: normal;
+        color: #011f7b;
+      }
+      .dark .hero-title em {
+        color: #f0ad0e;
+      }
+      .hero-image-main {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: 2rem;
+        background-size: cover;
+        background-position: center;
+        background-color: #d9dfef;
+        border: 1px solid #d9dfef;
+        box-shadow: 0 30px 60px -28px rgba(7, 19, 71, 0.5);
+      }
+      @media (min-width: 1024px) {
+        .hero-image-main {
+          aspect-ratio: 4 / 4.2;
+        }
+      }
+      .dark .hero-image-main {
+        border-color: #283049;
+      }
+      .hero-ticket {
+        position: absolute;
+        top: 1.25rem;
+        right: -0.5rem;
+        transform: rotate(5deg);
+        background: #f0ad0e;
+        color: #071347;
+        font-family: "Manrope", sans-serif;
+        font-weight: 800;
+        font-size: 0.8rem;
+        line-height: 1.25;
+        padding: 0.7rem 1rem;
+        border-radius: 0.9rem;
+        box-shadow: 0 12px 24px -10px rgba(7, 19, 71, 0.5);
+        outline: 1.5px dashed rgba(7, 19, 71, 0.4);
+        outline-offset: -5px;
+      }
+      @media (min-width: 640px) {
+        .hero-ticket {
+          right: -1rem;
+        }
+      }
+      .hero-float {
+        position: absolute;
+        left: 0.75rem;
+        bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: #ffffff;
+        color: #011f7b;
+        padding: 0.75rem 1rem 0.75rem 0.75rem;
+        border-radius: 1.1rem;
+        border: 1px solid #d9dfef;
+        box-shadow: 0 18px 36px -16px rgba(7, 19, 71, 0.4);
+      }
+      @media (min-width: 640px) {
+        .hero-float {
+          left: -1.5rem;
+        }
+      }
+      .dark .hero-float {
+        background: #121727;
+        color: #ffffff;
+        border-color: #283049;
+      }
+      .hero-float b {
+        display: block;
+        font-family: "Manrope", sans-serif;
+        font-size: 0.9rem;
+      }
+      .hero-float small {
+        display: block;
+        font-size: 0.72rem;
+        color: #65729f;
+      }
+      .dark .hero-float small {
+        color: #8a97c2;
+      }
+      .float-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.8rem;
+        background: #e8edfb;
+        color: #011f7b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .dark .float-icon {
+        background: rgba(240, 173, 14, 0.16);
+        color: #f0ad0e;
+      }
+
+      /* ===== Dark mode: "midnight" palette (light mode untouched) ===== */
+      /* keep light-mode text exactly as before now that the shared dark scale changed */
+      html:not(.dark) .text-slate-800 {
+        color: #1a3592;
+      }
+      html:not(.dark) .text-slate-900 {
+        color: #0e2273;
+      }
+      html:not(.dark) .text-slate-950 {
+        color: #081552;
+      }
+      /* neutral text + borders in dark */
+      html.dark [class*="text-slate-100"] {
+        color: #eaedf5;
+      }
+      html.dark [class*="text-slate-200"] {
+        color: #dfe3ee;
+      }
+      html.dark [class*="text-slate-300"] {
+        color: #b9c0d4;
+      }
+      html.dark [class*="text-slate-400"] {
+        color: #8f98b0;
+      }
+      html.dark [class*="text-slate-500"] {
+        color: #6f7894;
+      }
+      html.dark [class*="border-slate-600"] {
+        border-color: #384263;
+      }
+      html.dark [class*="border-slate-700"] {
+        border-color: #283049;
+      }
+      html.dark [class*="border-slate-800"] {
+        border-color: #202840;
+      }
+      html.dark [class*="bg-slate-700"] {
+        background-color: #283049;
+      }
+      /* bands, panels and banners */
+      html.dark .band {
+        background: #0f1424;
+      }
+      html.dark .page-banner {
+        background-image: linear-gradient(135deg, #16307f 0%, #121727 62%);
+      }
+      html.dark .nav-link.active {
+        background: rgba(60, 110, 255, 0.25);
+        color: #ffffff;
+      }
+      html.dark .mobile-nav-item.is-active {
+        background: rgba(60, 110, 255, 0.25);
+      }
     </style>
   </head>
   <body
-    class="antialiased bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 selection:bg-brand-gold selection:text-brand-blueDarker transition-colors duration-300"
+    class="antialiased bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 selection:bg-brand-gold selection:text-brand-blueDarker transition-colors duration-300"
   >
     <!-- Toast Notification Container -->
     <div
@@ -306,7 +759,9 @@
     ></div>
 
     <!-- Top Announcement & Quick Contact Bar -->
-    <div class="bg-brand-blueDarker text-slate-200 text-xs py-2 px-4">
+    <div
+      class="band bg-brand-blue dark:bg-slate-900 dark:border-b dark:border-slate-800 text-white/90 text-xs py-2.5 px-4"
+    >
       <div
         class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2"
       >
@@ -318,7 +773,7 @@
           >
             <i class="fa-solid fa-graduation-cap"></i> Admissions 2026/2027 Open
           </span>
-          <span class="hidden md:inline-block text-slate-600">|</span>
+          <span class="hidden md:inline-block text-white/30">|</span>
           <a
             href="tel:+2348012345678"
             class="hover:text-brand-gold transition-colors"
@@ -346,7 +801,7 @@
           </button>
           <button
             onclick="applyNow()"
-            class="bg-brand-gold text-brand-blueDarker font-bold px-3 py-1 rounded transition-all duration-200 hover:bg-brand-goldDark shadow-sm"
+            class="bg-brand-gold text-brand-blueDarker font-bold px-3.5 py-1 rounded-full transition-all duration-200 hover:bg-brand-goldDark"
           >
             Apply Now
           </button>
@@ -357,7 +812,7 @@
     <!-- Main Header Navigation -->
     <header
       id="siteHeader"
-      class="sticky top-0 z-50 bg-brand-blue dark:bg-[#010c33] shadow-lg shadow-brand-blue/20 border-b border-white/10 transition-colors duration-300"
+      class="sticky top-0 z-50 bg-white/90 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 transition-colors duration-300"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-[72px] gap-3">
@@ -371,7 +826,7 @@
             class="flex items-center gap-3 group min-w-0"
           >
             <span
-              class="w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-full overflow-hidden bg-black ring-2 ring-brand-gold ring-offset-2 ring-offset-brand-blue dark:ring-offset-[#010c33] shrink-0 group-hover:scale-105 transition-transform"
+              class="crest w-12 h-12 sm:w-[54px] sm:h-[54px] shrink-0 group-hover:scale-105 transition-transform"
             >
               <img
                 src="img/logo.png"
@@ -383,11 +838,11 @@
             </span>
             <span class="leading-tight min-w-0">
               <span
-                class="font-heading font-bold text-[16px] sm:text-xl text-white tracking-wide block truncate"
+                class="font-heading font-extrabold text-[16px] sm:text-xl text-brand-blue dark:text-white tracking-tight block truncate"
                 >NIFTY STEPS SCHOOL</span
               >
               <span
-                class="text-[9px] sm:text-[10px] text-brand-gold tracking-[0.2em] uppercase block font-semibold"
+                class="text-[10px] sm:text-[11px] text-slate-500 dark:text-brand-gold block font-semibold"
                 >Primary & College</span
               >
             </span>
@@ -455,7 +910,7 @@
               onclick="toggleTheme()"
               aria-label="Toggle dark mode"
               title="Toggle light / dark mode"
-              class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/20 text-white hover:bg-white/10 hover:border-brand-gold transition flex items-center justify-center"
+              class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 hover:border-brand-gold transition flex items-center justify-center"
             >
               <i class="fa-solid fa-moon text-sm theme-icon-moon"></i>
               <i
@@ -463,17 +918,14 @@
               ></i>
             </button>
 
-            <button
-              onclick="applyNow()"
-              class="hidden xl:inline-flex items-center justify-center gap-2 bg-brand-gold text-brand-blueDarker font-bold text-sm px-5 py-2.5 rounded-lg shadow-md hover:bg-brand-goldDark transition-all duration-200 active:scale-[0.98]"
-            >
+            <button onclick="applyNow()" class="btn-blue hidden xl:inline-flex">
               <i class="fa-solid fa-paper-plane text-xs"></i> Apply Online
             </button>
 
             <button
               id="mobileMenuBtn"
               onclick="toggleMobileMenu()"
-              class="lg:hidden w-10 h-10 rounded-lg text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-gold flex items-center justify-center"
+              class="lg:hidden w-10 h-10 rounded-full text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-gold flex items-center justify-center"
               aria-label="Toggle navigation menu"
               aria-expanded="false"
               aria-controls="mobileMenu"
@@ -487,74 +939,86 @@
       <!-- Mobile Navigation Drawer -->
       <div
         id="mobileMenu"
-        class="hidden lg:hidden border-t border-white/10 bg-brand-blue dark:bg-[#010c33] shadow-xl"
+        class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-xl"
       >
         <nav class="px-4 pt-3 pb-5 space-y-1" aria-label="Mobile navigation">
           <button
             onclick="mobileNavTo('home')"
-            class="mobile-nav-item w-full text-left text-white/90 hover:bg-white/10 hover:text-brand-gold px-4 py-3 rounded-lg font-semibold text-[15px] flex items-center gap-3"
+            class="mobile-nav-item w-full text-left text-slate-700 dark:text-white/90 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-brand-blue dark:hover:text-brand-gold px-4 py-3 rounded-xl font-semibold text-[15px] flex items-center gap-3"
             data-target="home"
           >
-            <i class="fa-solid fa-house w-5 text-center text-brand-gold"></i>
+            <i
+              class="fa-solid fa-house w-5 text-center text-brand-goldDark dark:text-brand-gold"
+            ></i>
             Home
           </button>
           <button
             onclick="mobileNavTo('about')"
-            class="mobile-nav-item w-full text-left text-white/90 hover:bg-white/10 hover:text-brand-gold px-4 py-3 rounded-lg font-semibold text-[15px] flex items-center gap-3"
+            class="mobile-nav-item w-full text-left text-slate-700 dark:text-white/90 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-brand-blue dark:hover:text-brand-gold px-4 py-3 rounded-xl font-semibold text-[15px] flex items-center gap-3"
             data-target="about"
           >
-            <i class="fa-solid fa-landmark w-5 text-center text-brand-gold"></i>
+            <i
+              class="fa-solid fa-landmark w-5 text-center text-brand-goldDark dark:text-brand-gold"
+            ></i>
             About Us
           </button>
           <button
             onclick="mobileNavTo('academics')"
-            class="mobile-nav-item w-full text-left text-white/90 hover:bg-white/10 hover:text-brand-gold px-4 py-3 rounded-lg font-semibold text-[15px] flex items-center gap-3"
+            class="mobile-nav-item w-full text-left text-slate-700 dark:text-white/90 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-brand-blue dark:hover:text-brand-gold px-4 py-3 rounded-xl font-semibold text-[15px] flex items-center gap-3"
             data-target="academics"
           >
             <i
-              class="fa-solid fa-book-open w-5 text-center text-brand-gold"
+              class="fa-solid fa-book-open w-5 text-center text-brand-goldDark dark:text-brand-gold"
             ></i>
             Academics
           </button>
           <button
             onclick="mobileNavTo('admissions')"
-            class="mobile-nav-item w-full text-left text-white/90 hover:bg-white/10 hover:text-brand-gold px-4 py-3 rounded-lg font-semibold text-[15px] flex items-center gap-3"
+            class="mobile-nav-item w-full text-left text-slate-700 dark:text-white/90 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-brand-blue dark:hover:text-brand-gold px-4 py-3 rounded-xl font-semibold text-[15px] flex items-center gap-3"
             data-target="admissions"
           >
-            <i class="fa-solid fa-file-pen w-5 text-center text-brand-gold"></i>
+            <i
+              class="fa-solid fa-file-pen w-5 text-center text-brand-goldDark dark:text-brand-gold"
+            ></i>
             Admissions
           </button>
           <button
             onclick="mobileNavTo('life')"
-            class="mobile-nav-item w-full text-left text-white/90 hover:bg-white/10 hover:text-brand-gold px-4 py-3 rounded-lg font-semibold text-[15px] flex items-center gap-3"
+            class="mobile-nav-item w-full text-left text-slate-700 dark:text-white/90 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-brand-blue dark:hover:text-brand-gold px-4 py-3 rounded-xl font-semibold text-[15px] flex items-center gap-3"
             data-target="life"
           >
-            <i class="fa-solid fa-futbol w-5 text-center text-brand-gold"></i>
+            <i
+              class="fa-solid fa-futbol w-5 text-center text-brand-goldDark dark:text-brand-gold"
+            ></i>
             School Life
           </button>
           <button
             onclick="mobileNavTo('gallery')"
-            class="mobile-nav-item w-full text-left text-white/90 hover:bg-white/10 hover:text-brand-gold px-4 py-3 rounded-lg font-semibold text-[15px] flex items-center gap-3"
+            class="mobile-nav-item w-full text-left text-slate-700 dark:text-white/90 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-brand-blue dark:hover:text-brand-gold px-4 py-3 rounded-xl font-semibold text-[15px] flex items-center gap-3"
             data-target="gallery"
           >
-            <i class="fa-solid fa-images w-5 text-center text-brand-gold"></i>
+            <i
+              class="fa-solid fa-images w-5 text-center text-brand-goldDark dark:text-brand-gold"
+            ></i>
             Gallery
           </button>
           <button
             onclick="mobileNavTo('contact')"
-            class="mobile-nav-item w-full text-left text-white/90 hover:bg-white/10 hover:text-brand-gold px-4 py-3 rounded-lg font-semibold text-[15px] flex items-center gap-3"
+            class="mobile-nav-item w-full text-left text-slate-700 dark:text-white/90 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-brand-blue dark:hover:text-brand-gold px-4 py-3 rounded-xl font-semibold text-[15px] flex items-center gap-3"
             data-target="contact"
           >
-            <i class="fa-solid fa-envelope w-5 text-center text-brand-gold"></i>
+            <i
+              class="fa-solid fa-envelope w-5 text-center text-brand-goldDark dark:text-brand-gold"
+            ></i>
             Contact
           </button>
           <button
             onclick="mobileNavTo('portal')"
-            class="mobile-nav-item w-full text-left text-white/90 hover:bg-white/10 hover:text-brand-gold px-4 py-3 rounded-lg font-semibold text-[15px] flex items-center gap-3"
+            class="mobile-nav-item w-full text-left text-slate-700 dark:text-white/90 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-brand-blue dark:hover:text-brand-gold px-4 py-3 rounded-xl font-semibold text-[15px] flex items-center gap-3"
             data-target="portal"
           >
             <i
-              class="fa-solid fa-right-to-bracket w-5 text-center text-brand-gold"
+              class="fa-solid fa-right-to-bracket w-5 text-center text-brand-goldDark dark:text-brand-gold"
             ></i>
             School Portal
           </button>
@@ -564,13 +1028,13 @@
                 applyNow();
                 toggleMobileMenu();
               "
-              class="bg-brand-gold text-brand-blueDarker font-bold px-4 py-3 rounded-lg text-center shadow-md text-sm"
+              class="btn-blue px-4 py-3 text-center"
             >
               Apply Online
             </button>
             <button
               onclick="toggleTheme()"
-              class="border border-white/25 text-white font-semibold px-4 py-3 rounded-lg text-center text-sm flex items-center justify-center gap-2"
+              class="border border-slate-300 dark:border-white/25 text-slate-700 dark:text-white font-semibold px-4 py-3 rounded-full text-center text-sm flex items-center justify-center gap-2"
             >
               <i class="fa-solid fa-moon theme-icon-moon text-xs"></i
               ><i
@@ -589,43 +1053,23 @@
       <!-- ============================================================ -->
       <section id="section-home" class="page-section">
         <!-- Hero -->
-        <div
-          class="relative bg-brand-blue text-white overflow-hidden flex items-center"
-        >
+        <div class="relative overflow-hidden bg-white dark:bg-slate-950">
+          <div class="hero-glow" aria-hidden="true"></div>
           <div
-            class="absolute inset-0 z-0 bg-cover bg-center"
-            style="
-              background-image: url(&quot;https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&amp;fit=crop&amp;w=1600&amp;q=70&quot;);
-            "
-            aria-hidden="true"
-          ></div>
-          <div
-            class="absolute inset-0 z-0 bg-gradient-to-r from-brand-blueDarker/95 via-brand-blue/85 to-brand-blue/40"
-            aria-hidden="true"
-          ></div>
-
-          <div
-            class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28 w-full"
+            class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 sm:pt-14 lg:pt-14 lg:pb-28 grid lg:grid-cols-[1.05fr_0.95fr] gap-14 lg:gap-12 items-center"
           >
-            <div
-              class="max-w-3xl space-y-6 text-center lg:text-left mx-auto lg:mx-0"
-            >
-              <span
-                class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-gold/15 text-brand-gold border border-brand-gold/40 backdrop-blur-sm"
-              >
-                <i class="fa-solid fa-award"></i> Crescat Scientia; Vita
-                Excolatur — Since 2008
-              </span>
+            <div class="text-center lg:text-left space-y-6">
+              <span class="kicker">Crescat Scientia; Vita Excolatur</span>
 
               <h1
-                class="font-heading text-[1.9rem] leading-[1.15] sm:text-5xl sm:leading-[1.12] lg:text-6xl font-extrabold tracking-tight"
+                class="hero-title font-heading text-[2.1rem] leading-[1.1] sm:text-5xl sm:leading-[1.08] lg:text-[3.5rem] font-extrabold tracking-tight text-brand-blue dark:text-white"
               >
-                Building <span class="text-gradient-gold">Bright Minds</span>,
-                Shaping Global Leaders
+                Building bright minds,<br />
+                <em>shaping global leaders.</em>
               </h1>
 
               <p
-                class="text-slate-200/90 text-sm sm:text-base lg:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed"
+                class="text-slate-600 dark:text-slate-300 text-sm sm:text-base lg:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed"
               >
                 Welcome to Nifty Steps School, Lagos — a premier primary and
                 secondary school delivering an integrated British-Nigerian
@@ -638,41 +1082,56 @@
               >
                 <button
                   onclick="applyNow()"
-                  class="btn-gold w-full sm:w-auto px-7 py-3.5 text-base"
+                  class="btn-blue w-full sm:w-auto px-7 py-3.5 text-base"
                 >
-                  Apply For Admission
-                  <i class="fa-solid fa-arrow-right text-xs"></i>
+                  Apply for admission <span aria-hidden="true">↗</span>
                 </button>
                 <button
                   onclick="switchTab('life')"
-                  class="btn-outline-light w-full sm:w-auto px-7 py-3.5 text-base"
+                  class="btn-outline w-full sm:w-auto px-7 py-3.5 text-base"
                 >
-                  <i class="fa-solid fa-circle-play text-brand-gold"></i>
-                  Explore School Life
+                  Explore school life
                 </button>
               </div>
 
               <div
-                class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-3 text-[11px] sm:text-xs text-slate-300"
+                class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-3 text-[12px] sm:text-[13px] text-slate-500 dark:text-slate-400"
               >
                 <span
                   ><i
-                    class="fa-solid fa-circle-check text-brand-gold mr-1.5"
+                    class="fa-solid fa-circle-check text-brand-goldDark dark:text-brand-gold mr-1.5"
                   ></i
                   >WAEC / NECO Accredited</span
                 >
                 <span
                   ><i
-                    class="fa-solid fa-circle-check text-brand-gold mr-1.5"
+                    class="fa-solid fa-circle-check text-brand-goldDark dark:text-brand-gold mr-1.5"
                   ></i
                   >Cambridge IGCSE</span
                 >
                 <span
                   ><i
-                    class="fa-solid fa-circle-check text-brand-gold mr-1.5"
+                    class="fa-solid fa-circle-check text-brand-goldDark dark:text-brand-gold mr-1.5"
                   ></i
                   >TRCN-Certified Teachers</span
                 >
+              </div>
+            </div>
+
+            <div class="relative max-w-xl w-full mx-auto lg:max-w-none">
+              <div
+                class="hero-image-main"
+                aria-hidden="true"
+                style="background-image: url(&quot;img/2.jpg&quot;)"
+              ></div>
+              <div class="hero-ticket">Admissions<br />2026/2027 open</div>
+              <div class="hero-float">
+                <span class="float-icon"
+                  ><i class="fa-solid fa-award"></i
+                ></span>
+                <div>
+                  <b>Since 2008</b><small>Nursery to Senior Secondary</small>
+                </div>
               </div>
             </div>
           </div>
@@ -965,7 +1424,7 @@
 
         <!-- Why choose us -->
         <section
-          class="py-16 sm:py-20 bg-brand-blueDarker text-white relative overflow-hidden"
+          class="band py-16 sm:py-20 bg-brand-blue dark:bg-slate-900 text-white relative overflow-hidden"
         >
           <div
             class="absolute inset-0 banner-pattern opacity-40"
@@ -1511,7 +1970,7 @@
 
         <!-- CTA banner -->
         <section
-          class="py-14 sm:py-16 bg-brand-blue dark:bg-brand-blueDark relative overflow-hidden"
+          class="band py-14 sm:py-16 bg-brand-blue dark:bg-brand-blueDark relative overflow-hidden"
         >
           <div
             class="absolute inset-0 banner-pattern opacity-30"
@@ -1580,7 +2039,7 @@
                 class="rounded-2xl overflow-hidden shadow-2xl relative z-10 border-4 border-white dark:border-slate-900"
               >
                 <img
-                  src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1000&q=70"
+                  src="img/1.webp"
                   alt="Nifty Steps School campus"
                   class="w-full h-auto object-cover"
                   loading="lazy"
@@ -1696,7 +2155,7 @@
             class="card overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-md"
           >
             <div
-              class="lg:col-span-4 bg-brand-blue dark:bg-brand-blueDarker flex items-center justify-center p-8"
+              class="band lg:col-span-4 bg-brand-blue dark:bg-brand-blueDarker flex items-center justify-center p-8"
             >
               <img
                 src="img/NSC%20PHOTOBOOK%20Page2.jpeg"
@@ -3585,15 +4044,10 @@
             <button
               class="gallery-item academic group relative h-60 rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800 cursor-pointer"
               data-filter="academic"
-              onclick="
-                openLightbox(
-                  'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1400&q=80',
-                  'Science Exhibition Practical',
-                )
-              "
+              onclick="openLightbox('img/gallery-1.jpg')"
             >
               <img
-                src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=70"
+                src="img/gallery-1.jpg"
                 alt="Science exhibition"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 loading="lazy"
@@ -3617,14 +4071,11 @@
               class="gallery-item sports group relative h-60 rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800 cursor-pointer"
               data-filter="sports"
               onclick="
-                openLightbox(
-                  'https://images.unsplash.com/photo-1576267423445-b2e0074d68a4?auto=format&fit=crop&w=1400&q=80',
-                  'Inter-House Sports Race',
-                )
+                openLightbox('img/gallery-2.jpg', 'Inter-House Sports Race')
               "
             >
               <img
-                src="https://images.unsplash.com/photo-1576267423445-b2e0074d68a4?auto=format&fit=crop&w=700&q=70"
+                src="img/gallery-2.jpg"
                 alt="Sports day race"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 loading="lazy"
@@ -3648,14 +4099,11 @@
               class="gallery-item events group relative h-60 rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800 cursor-pointer"
               data-filter="events"
               onclick="
-                openLightbox(
-                  'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1400&q=80',
-                  'Cultural Day Performance',
-                )
+                openLightbox('img/gallery-3.jpg', 'Cultural Day Performance')
               "
             >
               <img
-                src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=700&q=70"
+                src="img/gallery-3.jpg"
                 alt="Cultural day celebration"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 loading="lazy"
@@ -3742,13 +4190,13 @@
               data-filter="sports"
               onclick="
                 openLightbox(
-                  'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1400&q=80',
+                  'img/gallery-4.jpg',
                   'Football Training on the School Field',
                 )
               "
             >
               <img
-                src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=700&q=70"
+                src="img/gallery-4.jpg"
                 alt="Football training"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 loading="lazy"
@@ -4124,7 +4572,7 @@
           >
             <!-- Brand panel -->
             <div
-              class="lg:col-span-5 bg-brand-blue dark:bg-brand-blueDarker text-white p-8 sm:p-10 relative overflow-hidden"
+              class="band lg:col-span-5 bg-brand-blue dark:bg-brand-blueDarker text-white p-8 sm:p-10 relative overflow-hidden"
             >
               <div
                 class="absolute inset-0 banner-pattern opacity-40"
@@ -4134,7 +4582,7 @@
                 <img
                   src="img/logo.png"
                   alt="Nifty Steps School crest"
-                  class="w-20 h-20 rounded-full ring-2 ring-brand-gold bg-black object-cover"
+                  class="crest-img w-20 h-20 object-contain"
                 />
                 <div>
                   <h2 class="font-heading font-bold text-2xl">Welcome Back!</h2>
@@ -4321,7 +4769,7 @@
               <img
                 src="img/logo.png"
                 alt="School crest"
-                class="w-12 h-12 rounded-full ring-2 ring-brand-gold bg-black object-cover hidden sm:block"
+                class="crest-img w-12 h-12 object-contain hidden sm:block"
               />
               <div>
                 <h2
@@ -4863,16 +5311,16 @@
     </div>
 
     <!-- Footer -->
-    <footer class="bg-brand-blueDarker text-slate-300 pt-14 pb-8 mt-0">
+    <footer
+      class="bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 pt-14 pb-8 mt-0"
+    >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12"
         >
           <div class="space-y-4">
             <div class="flex items-center gap-3">
-              <span
-                class="w-12 h-12 rounded-full overflow-hidden bg-black ring-2 ring-brand-gold shrink-0"
-              >
+              <span class="crest w-12 h-12 shrink-0">
                 <img
                   src="img/logo.png"
                   alt="Nifty Steps School crest"
@@ -4881,14 +5329,16 @@
                 />
               </span>
               <span
-                class="font-heading font-bold text-lg text-white leading-tight"
+                class="font-heading font-extrabold text-lg text-brand-blue dark:text-white leading-tight"
                 >NIFTY STEPS<br /><span
-                  class="text-brand-gold text-xs tracking-widest uppercase font-semibold"
+                  class="text-slate-500 dark:text-brand-gold text-xs font-semibold"
                   >Primary & College</span
                 ></span
               >
             </div>
-            <p class="text-xs leading-relaxed text-slate-400">
+            <p
+              class="text-xs leading-relaxed text-slate-500 dark:text-slate-400"
+            >
               Developing knowledgeable, moral and socially responsible global
               leaders since 2008.
             </p>
@@ -4896,25 +5346,25 @@
               <a
                 href="#"
                 aria-label="Facebook"
-                class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-gold hover:text-brand-blueDarker transition-colors"
+                class="w-9 h-9 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-transparent text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-brand-gold hover:text-brand-blueDarker transition-colors"
                 ><i class="fa-brands fa-facebook-f"></i
               ></a>
               <a
                 href="#"
                 aria-label="Instagram"
-                class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-gold hover:text-brand-blueDarker transition-colors"
+                class="w-9 h-9 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-transparent text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-brand-gold hover:text-brand-blueDarker transition-colors"
                 ><i class="fa-brands fa-instagram"></i
               ></a>
               <a
                 href="#"
                 aria-label="WhatsApp"
-                class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-gold hover:text-brand-blueDarker transition-colors"
+                class="w-9 h-9 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-transparent text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-brand-gold hover:text-brand-blueDarker transition-colors"
                 ><i class="fa-brands fa-whatsapp"></i
               ></a>
               <a
                 href="#"
                 aria-label="X (Twitter)"
-                class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-gold hover:text-brand-blueDarker transition-colors"
+                class="w-9 h-9 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-transparent text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-brand-gold hover:text-brand-blueDarker transition-colors"
                 ><i class="fa-brands fa-x-twitter"></i
               ></a>
             </div>
@@ -4922,7 +5372,7 @@
 
           <div>
             <h4
-              class="font-heading font-bold text-sm text-brand-gold uppercase tracking-wider mb-4"
+              class="font-heading font-bold text-sm text-brand-blue dark:text-brand-gold mb-4"
             >
               Quick Links
             </h4>
@@ -4930,7 +5380,7 @@
               <li>
                 <button
                   onclick="switchTab('home')"
-                  class="hover:text-brand-gold transition-colors"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors"
                 >
                   Home Page
                 </button>
@@ -4938,7 +5388,7 @@
               <li>
                 <button
                   onclick="switchTab('about')"
-                  class="hover:text-brand-gold transition-colors"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors"
                 >
                   About Our School
                 </button>
@@ -4946,7 +5396,7 @@
               <li>
                 <button
                   onclick="switchTab('admissions')"
-                  class="hover:text-brand-gold transition-colors"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors"
                 >
                   Admissions
                 </button>
@@ -4954,7 +5404,7 @@
               <li>
                 <button
                   onclick="switchTab('gallery')"
-                  class="hover:text-brand-gold transition-colors"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors"
                 >
                   Photo Gallery
                 </button>
@@ -4962,7 +5412,7 @@
               <li>
                 <button
                   onclick="openPortal()"
-                  class="hover:text-brand-gold transition-colors"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors"
                 >
                   School Portal
                 </button>
@@ -4970,7 +5420,7 @@
               <li>
                 <button
                   onclick="switchTab('contact')"
-                  class="hover:text-brand-gold transition-colors"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors"
                 >
                   Contact Us
                 </button>
@@ -4980,7 +5430,7 @@
 
           <div>
             <h4
-              class="font-heading font-bold text-sm text-brand-gold uppercase tracking-wider mb-4"
+              class="font-heading font-bold text-sm text-brand-blue dark:text-brand-gold mb-4"
             >
               Our Programs
             </h4>
@@ -4991,7 +5441,7 @@
                     switchTab('academics');
                     switchAcademicTab('tab-primary');
                   "
-                  class="hover:text-brand-gold transition-colors text-left"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors text-left"
                 >
                   Nursery & Primary
                 </button>
@@ -5002,7 +5452,7 @@
                     switchTab('academics');
                     switchAcademicTab('tab-jss');
                   "
-                  class="hover:text-brand-gold transition-colors text-left"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors text-left"
                 >
                   Junior Secondary (JSS 1 – 3)
                 </button>
@@ -5013,7 +5463,7 @@
                     switchTab('academics');
                     switchAcademicTab('tab-sss');
                   "
-                  class="hover:text-brand-gold transition-colors text-left"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors text-left"
                 >
                   Senior Secondary (SSS 1 – 3)
                 </button>
@@ -5021,7 +5471,7 @@
               <li>
                 <button
                   onclick="switchTab('life')"
-                  class="hover:text-brand-gold transition-colors text-left"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors text-left"
                 >
                   Clubs & Societies
                 </button>
@@ -5032,7 +5482,7 @@
                     switchTab('admissions');
                     scrollToSection('fees');
                   "
-                  class="hover:text-brand-gold transition-colors text-left"
+                  class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors text-left"
                 >
                   Tuition & Fees
                 </button>
@@ -5042,28 +5492,34 @@
 
           <div>
             <h4
-              class="font-heading font-bold text-sm text-brand-gold uppercase tracking-wider mb-4"
+              class="font-heading font-bold text-sm text-brand-blue dark:text-brand-gold mb-4"
             >
               Contact Campus
             </h4>
-            <ul class="space-y-3 text-xs text-slate-400">
+            <ul class="space-y-3 text-xs text-slate-500 dark:text-slate-400">
               <li class="flex gap-2.5">
-                <i class="fa-solid fa-location-dot text-brand-gold mt-0.5"></i>
+                <i
+                  class="fa-solid fa-location-dot text-brand-goldDark dark:text-brand-gold mt-0.5"
+                ></i>
                 123 Education Lane, Victoria Island, Lagos, Nigeria
               </li>
               <li class="flex gap-2.5">
-                <i class="fa-solid fa-phone text-brand-gold mt-0.5"></i> +234
-                801 234 5678
+                <i
+                  class="fa-solid fa-phone text-brand-goldDark dark:text-brand-gold mt-0.5"
+                ></i>
+                +234 801 234 5678
               </li>
               <li class="flex gap-2.5">
-                <i class="fa-solid fa-envelope text-brand-gold mt-0.5"></i>
+                <i
+                  class="fa-solid fa-envelope text-brand-goldDark dark:text-brand-gold mt-0.5"
+                ></i>
                 info@niftysteps.edu.ng
               </li>
             </ul>
             <div class="mt-5">
               <label
                 for="newsletterEmail"
-                class="text-xs font-semibold text-white block mb-2"
+                class="text-xs font-semibold text-brand-blue dark:text-white block mb-2"
                 >Get school updates by email</label
               >
               <form onsubmit="handleNewsletterSubmit(event)" class="flex gap-2">
@@ -5072,11 +5528,11 @@
                   id="newsletterEmail"
                   required
                   placeholder="Your email"
-                  class="flex-1 min-w-0 px-3 py-2.5 rounded-lg bg-white/10 border border-white/15 text-white text-xs placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-brand-gold"
+                  class="flex-1 min-w-0 px-3 py-2.5 rounded-full bg-white dark:bg-white/10 border border-slate-300 dark:border-white/15 text-slate-800 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-brand-gold"
                 />
                 <button
                   type="submit"
-                  class="bg-brand-gold text-brand-blueDarker font-bold text-xs px-4 rounded-lg hover:bg-brand-goldDark transition-colors"
+                  class="bg-brand-gold text-brand-blueDarker font-bold text-xs px-4 rounded-full hover:bg-brand-goldDark transition-colors"
                   aria-label="Subscribe"
                 >
                   <i class="fa-solid fa-paper-plane"></i>
@@ -5087,12 +5543,16 @@
         </div>
 
         <div
-          class="border-t border-white/10 pt-6 flex flex-col sm:flex-row justify-between items-center text-[11px] text-slate-400 gap-3"
+          class="border-t border-slate-200 dark:border-white/10 pt-6 flex flex-col sm:flex-row justify-between items-center text-[11px] text-slate-500 dark:text-slate-400 gap-3"
         >
           <p>&copy; 2026 Nifty Steps School, Lagos. All Rights Reserved.</p>
           <div class="flex gap-5">
-            <a href="#" class="hover:text-brand-gold">Privacy Policy</a>
-            <a href="#" class="hover:text-brand-gold">Terms of Admission</a>
+            <a href="#" class="hover:text-brand-blue dark:hover:text-brand-gold"
+              >Privacy Policy</a
+            >
+            <a href="#" class="hover:text-brand-blue dark:hover:text-brand-gold"
+              >Terms of Admission</a
+            >
           </div>
         </div>
       </div>
@@ -5136,8 +5596,7 @@
         });
         document.querySelectorAll(".mobile-nav-item").forEach(function (btn) {
           var active = btn.getAttribute("data-target") === tabName;
-          btn.classList.toggle("bg-white/10", active);
-          btn.classList.toggle("text-brand-gold", active);
+          btn.classList.toggle("is-active", active);
         });
 
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -5204,6 +5663,8 @@
         document.querySelectorAll(".theme-label").forEach(function (el) {
           el.textContent = isDark ? "Light" : "Dark";
         });
+        var tc = document.getElementById("themeColorMeta");
+        if (tc) tc.setAttribute("content", isDark ? "#0b0e18" : "#ffffff");
       }
       function toggleTheme() {
         var isDark = document.documentElement.classList.toggle("dark");
