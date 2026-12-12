@@ -4997,6 +4997,99 @@ max-height: 350px !important;
         min-height: 22px;
       }
     </style>
+    <!-- ====== SIGNATURES + PDF DOWNLOAD (paste just above </body>) ====== -->
+    <style>
+      .sg-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 14px;
+      }
+      .sg-row > div {
+        flex: 1 1 240px;
+        min-width: 0;
+      }
+      .sg-cap {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #64748b;
+        margin: 6px 0;
+      }
+      .sg-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 8px;
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+      }
+      .sg-box img,
+      .sg-box canvas {
+        max-width: 100%;
+        max-height: 180px;
+      }
+      .sg-checker {
+        background-color: #fff;
+        background-image:
+          linear-gradient(
+            45deg,
+            #e5e7eb 25%,
+            transparent 25%,
+            transparent 75%,
+            #e5e7eb 75%
+          ),
+          linear-gradient(
+            45deg,
+            #e5e7eb 25%,
+            transparent 25%,
+            transparent 75%,
+            #e5e7eb 75%
+          );
+        background-size: 16px 16px;
+        background-position:
+          0 0,
+          8px 8px;
+      }
+      .sg-demo {
+        width: 190px;
+        background: #fff;
+        border: 1px dashed #cbd5e1;
+        padding: 10px 0 6px;
+        margin-bottom: 14px;
+        text-align: center;
+        font-size: 0.8rem;
+        font-weight: bold;
+      }
+      .sg-demo .ln {
+        width: 150px;
+        height: 40px;
+        margin: 0 auto;
+        border-bottom: 1px solid #000;
+        display: flex;
+        align-items: flex-end;
+      }
+      .sg-demo .ln img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      #dlProg {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        background: #0f172a;
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        z-index: 99999;
+        display: none;
+      }
+    </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
     <script>
@@ -5008,6 +5101,18 @@ max-height: 350px !important;
     </script>
     <!-- html2pdf.js Library for PDF Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script
+      defer
+      src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+    ></script>
   </head>
   <body>
     <!-- GLOBAL LOADER -->
@@ -5735,6 +5840,12 @@ max-height: 350px !important;
                   <i class="fas fa-print"></i> Print All
                 </button>
                 <button
+                  class="btn btn-outline btn-sm"
+                  onclick="app.startDownload('printAllResults')"
+                >
+                  <i class="fas fa-download"></i> Download All
+                </button>
+                <button
                   id="btn-roster-add-student"
                   class="btn btn-primary btn-sm"
                   onclick="app.openAddStudentModal()"
@@ -5777,9 +5888,17 @@ max-height: 350px !important;
               style="margin-bottom: 20px"
             >
               <h2 id="det-name">Student Name</h2>
-              <button class="btn btn-outline" onclick="app.printResult()">
-                🖨️ Print Result
-              </button>
+              <div class="flex gap-2">
+                <button class="btn btn-outline" onclick="app.printResult()">
+                  🖨️ Print Result
+                </button>
+                <button
+                  class="btn btn-outline"
+                  onclick="app.startDownload('printResult')"
+                >
+                  ⬇️ Download Result
+                </button>
+              </div>
             </div>
             <table class="rp-table">
               <thead id="det-score-head"></thead>
@@ -8118,6 +8237,86 @@ ANSWER: B</pre
             </div>
           </div>
         </div>
+        <!-- SIGNATURE UPLOAD -->
+        <section id="section-signature" class="hidden">
+          <div class="breadcrumbs">
+            <span onclick="app.goHome()">Home</span> &gt;
+            <span class="font-bold">Signatures</span>
+          </div>
+          <div class="list-container" style="padding: 20px">
+            <h2 style="margin-bottom: 8px">✍️ Signature Upload</h2>
+            <p style="color: #64748b; margin-bottom: 16px">
+              Take a clear photo of the signature on plain white paper (dark
+              pen, good light, camera straight above the paper). The background
+              is removed automatically before saving, and the signature then
+              appears on the report sheets.
+            </p>
+            <div class="form-group">
+              <label>Signature for</label>
+              <select
+                id="sg-target"
+                class="form-control"
+                onchange="app.sgCurrent()"
+              ></select>
+            </div>
+            <div class="form-group">
+              <label>Photo of signature</label>
+              <input
+                type="file"
+                id="sg-file"
+                accept="image/*"
+                class="form-control"
+                onchange="app.sgFile(this)"
+              />
+            </div>
+            <div id="sg-work" style="display: none">
+              <div class="form-group">
+                <label
+                  >Background removal level:
+                  <span id="sg-level-val">28</span></label
+                >
+                <input
+                  type="range"
+                  id="sg-level"
+                  min="8"
+                  max="80"
+                  value="28"
+                  oninput="app.sgProcess()"
+                  style="width: 100%"
+                />
+                <small style="color: #64748b"
+                  >Raise it if grey patches remain. Lower it if the signature
+                  looks thin or broken.</small
+                >
+              </div>
+              <div class="sg-row">
+                <div>
+                  <div class="sg-cap">Original</div>
+                  <div class="sg-box"><img id="sg-orig" alt="" /></div>
+                </div>
+                <div>
+                  <div class="sg-cap">Cleaned (transparent)</div>
+                  <div class="sg-box sg-checker">
+                    <canvas id="sg-canvas"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="sg-cap">How it will look on the report</div>
+              <div class="sg-demo">
+                <div class="ln"><img id="sg-demo-img" alt="" /></div>
+                Class Teacher's Signature
+              </div>
+              <button class="btn btn-primary" onclick="app.sgSave()">
+                💾 Save Signature
+              </button>
+            </div>
+            <hr
+              style="margin: 24px 0; border: 0; border-top: 1px solid #e2e8f0"
+            />
+            <h3 style="margin-bottom: 10px">Currently saved</h3>
+            <div id="sg-current"></div>
+          </div>
+        </section>
       </main>
     </div>
     <!-- USER INTERACTION: Settings (profile, security, appearance, workspace, data, help) -->
@@ -9407,6 +9606,139 @@ ANSWER: B</pre
         "Music",
         "Security Education",
       ];
+
+      // ==========================================
+      // NEW CURRICULUM (JSS1 & SSS1 only, from 2026/2027)
+      // Keep in sync with code.gs. Older sessions / other classes keep old lists.
+      // ==========================================
+      const NEW_CURRICULUM_FROM_YEAR = 2026;
+      const JSS1_NEW_SUBJECTS = [
+        "English",
+        "Mathematics",
+        "Home Economics",
+        "Cultural & Creative Arts",
+        "Social & Citizenship Studies",
+        "Intermediate Science",
+        "Physical & Health Education",
+        "Digital Technology",
+        "Livestock Farming",
+        "Nigerian History",
+        "Business Studies",
+        "CRK / IRK",
+        "Music",
+      ];
+      const SSS1_NEW_GENERAL = [
+        "English",
+        "Mathematics",
+        "Citizenship and Heritage Studies",
+        "Economics",
+        "Digital Technologies",
+        "Livestock Farming",
+      ];
+      const SSS1_NEW_DEPT = {
+        Science: [
+          "Chemistry",
+          "Physics",
+          "Biology",
+          "Further Maths",
+          "Agriculture / TD",
+          "Geography",
+        ],
+        Art: [
+          "Literature",
+          "Government",
+          "CRS",
+          "Yoruba",
+          "Nigerian History",
+          "CCR",
+        ],
+        Commercial: [
+          "Accounting",
+          "Commerce",
+          "Marketing",
+          "Government",
+          "CCR",
+        ],
+      };
+      const CLASS_ORDER = ["JSS1", "JSS2", "JSS3", "SSS1", "SSS2", "SSS3"];
+      function feUniq(a) {
+        return a.filter((x, i) => a.indexOf(x) === i);
+      }
+      function feSessionYear(s) {
+        const m = String(s || "").match(/(\d{4})/);
+        return m ? parseInt(m[1], 10) : 0;
+      }
+      function feCurrentSession() {
+        const a = window.app && app.state && app.state.active;
+        return a && a.session
+          ? a.session
+          : NEW_CURRICULUM_FROM_YEAR + "/" + (NEW_CURRICULUM_FROM_YEAR + 1);
+      }
+      function feNewCurr(cls, session) {
+        return (
+          (cls === "JSS1" || cls === "SSS1") &&
+          feSessionYear(session || feCurrentSession()) >=
+            NEW_CURRICULUM_FROM_YEAR
+        );
+      }
+      function feNormDept(d) {
+        const s = String(d || "")
+          .trim()
+          .toLowerCase();
+        if (s.indexOf("sci") === 0) return "Science";
+        if (s.indexOf("art") === 0) return "Art";
+        if (s.indexOf("com") === 0) return "Commercial";
+        return "";
+      }
+      // Subjects a class offers in a session (SSS1 new: general + department)
+      function subjectsForClass(cls, session, dept) {
+        cls = String(cls || "");
+        const isJSS = cls.indexOf("JSS") === 0;
+        if (feNewCurr(cls, session)) {
+          if (isJSS) return JSS1_NEW_SUBJECTS.slice();
+          const d = feNormDept(dept);
+          if (d) return feUniq(SSS1_NEW_GENERAL.concat(SSS1_NEW_DEPT[d]));
+          return feUniq(
+            SSS1_NEW_GENERAL.concat(
+              SSS1_NEW_DEPT.Science,
+              SSS1_NEW_DEPT.Art,
+              SSS1_NEW_DEPT.Commercial,
+            ),
+          );
+        }
+        return isJSS ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+      }
+      // Every subject a teacher could be assigned at a level (old + new lists)
+      function subjectChoices(level) {
+        if (level === "JSS")
+          return feUniq(JSS_SUBJECTS.concat(JSS1_NEW_SUBJECTS));
+        return feUniq(
+          SSS_SUBJECTS.All.concat(
+            SSS1_NEW_GENERAL,
+            SSS1_NEW_DEPT.Science,
+            SSS1_NEW_DEPT.Art,
+            SSS1_NEW_DEPT.Commercial,
+          ),
+        );
+      }
+      function subjectFitsClass(subject, cls) {
+        const classes =
+          cls === "ALL JSS"
+            ? ["JSS1", "JSS2", "JSS3"]
+            : cls === "ALL SSS"
+              ? ["SSS1", "SSS2", "SSS3"]
+              : [cls];
+        const sessions = [
+          "2025/2026",
+          NEW_CURRICULUM_FROM_YEAR + "/" + (NEW_CURRICULUM_FROM_YEAR + 1),
+        ];
+        return classes.some((c) =>
+          sessions.some(
+            (s) => subjectsForClass(c, s, "").indexOf(subject) !== -1,
+          ),
+        );
+      }
+
       const SSS_SUBJECTS = {
         All: [
           "English",
@@ -9473,7 +9805,7 @@ ANSWER: B</pre
       // SINGLE unified backend (Secondary + Primary share ONE spreadsheet).
       // Paste your NEW deployment URL of Code.gs here:
       const APP_SCRIPT_URL =
-        "https://script.google.com/macros/s/AKfycbwpbdhdWOJhEuFF1UrKEXz9QeWsuKxN-0APNXjVSqz5yXnvN1GIrJG83yfHPoQ6pSTvsg/exec";
+        "https://script.google.com/macros/s/AKfycbzJCMtpIGRpdDwVruizFlXhAQw0F5RkV8Q9Zp0F5rRjP6jSfLg1Cm_XyA4tnguh62lGCQ/exec";
       const PRY_CLASSES = [
         "Playgroup",
         "Nursery 1",
@@ -9496,6 +9828,15 @@ ANSWER: B</pre
       // --- 3. GOOGLE SHEET SERVICE (With Cache) ---
       const GoogleSheetService = {
         URL: APP_SCRIPT_URL,
+
+        // Session/term used when the caller does not pass one
+        _period: function (session, term) {
+          const p = window.app && app.getPeriod ? app.getPeriod() : {};
+          return {
+            session: session || p.session || "",
+            term: term || p.term || "",
+          };
+        },
 
         // Simple in-memory cache
         cache: {
@@ -9574,38 +9915,56 @@ ANSWER: B</pre
         },
 
         // OPTIMIZED LOAD
-        loadStudents: async function (className) {
+        loadStudents: async function (className, session, term) {
+          const p = this._period(session, term);
+          const key = `${className}|${p.session}|${p.term}`;
           // 1. Check Cache first
-          if (this.cache.students[className]) {
-            console.log("Loading from cache:", className);
-            return this.cache.students[className];
-          }
+          if (this.cache.students[key]) return this.cache.students[key];
 
           // 2. Fetch from server
-          const res = await this._post("getStudents", { className });
+          const res = await this._post("getStudents", {
+            className,
+            session: p.session,
+            term: p.term,
+          });
           const students = res.status === "success" ? res.students : [];
 
           // 3. Save to Cache
-          if (res.status === "success") {
-            this.cache.students[className] = students;
-          }
+          if (res.status === "success") this.cache.students[key] = students;
           return students;
         },
 
         // INVALIDATE CACHE on Save
         clearCache: function (className) {
           if (className) {
-            delete this.cache.students[className];
+            Object.keys(this.cache.students).forEach((k) => {
+              if (k.indexOf(className + "|") === 0)
+                delete this.cache.students[k];
+            });
           } else {
             this.cache.students = {}; // Clear all
           }
         },
 
+        // Every save carries the session/term picked at the start of entry
+        _entryCtx: function () {
+          const e = (window.app && app.state.entry) || {};
+          return {
+            session: e.session || "",
+            term: e.term || "",
+            role:
+              (window.app &&
+                app.state.currentUser &&
+                app.state.currentUser.role) ||
+              "",
+          };
+        },
         saveScores: async function (className, subject, scores) {
           const res = await this._post("saveScores", {
             className: className,
             subject: subject,
             scores: scores,
+            ...this._entryCtx(),
           });
           // Clear cache for this class so data is fresh next time
           if (res.status === "success") this.clearCache(className);
@@ -9616,6 +9975,7 @@ ANSWER: B</pre
             className: className,
             subject: subject,
             scores: scores,
+            ...this._entryCtx(),
           });
           if (res.status === "success") this.clearCache(className);
           return res;
@@ -9625,26 +9985,25 @@ ANSWER: B</pre
             adminNo: adminNo,
             className: className,
             scores: scores,
+            ...this._entryCtx(),
           });
           if (res.status === "success") this.clearCache(className);
           return res;
         },
         getFullResult: async function (adminNo, session = "", term = "") {
-          let effectiveSession = session;
-
-          // 3rd term uses base sheet (no session suffix)
-          if (term === "3rd") {
-            effectiveSession = "";
-          }
-
+          const p = this._period(session, term);
           const res = await this._post("getFullResult", {
             adminNo: adminNo,
-            session: effectiveSession,
-            term: term,
+            session: p.session,
+            term: p.term,
           });
 
           if (res.status === "success") {
-            return { info: res.student, scores: res.scores };
+            return {
+              info: res.student,
+              scores: res.scores,
+              subjects: res.subjects,
+            };
           }
           return { info: {}, scores: {} };
         },
@@ -9683,20 +10042,13 @@ ANSWER: B</pre
           session = "",
           term = "",
         ) {
-          // For 3rd term, we pass empty session so GAS uses base sheet name
-          let effectiveSession = session;
-          let effectiveTerm = term;
-
-          // If term is "3rd", don't pass session (your GAS getSheetName will return base name)
-          if (term === "3rd") {
-            effectiveSession = ""; // This triggers base sheet in GAS
-          }
-
+          // Every term (including 3rd) now has its own sheet for its session
+          const p = this._period(session, term);
           const res = await this._post("getClassScores", {
             className: className,
             mode: mode,
-            session: effectiveSession,
-            term: effectiveTerm,
+            session: p.session,
+            term: p.term,
           });
 
           return res.status === "success"
@@ -9814,7 +10166,8 @@ ANSWER: B</pre
 
         // Generate draft key for scores
         getScoreDraftKey: function (className, subject, type) {
-          return `draft_scores_${className}_${subject}_${type}`;
+          const e = (window.app && app.state.entry) || {};
+          return `draft_scores_${className}_${subject}_${type}_${e.session || ""}_${e.term || ""}`;
         },
 
         // Generate draft key for fees
@@ -11586,9 +11939,7 @@ ANSWER: B</pre
 
           let subjectList = [];
           if (r === "Admin" || r === "Head") {
-            subjectList = cls.startsWith("JSS")
-              ? JSS_SUBJECTS
-              : SSS_SUBJECTS.All;
+            subjectList = subjectsForClass(cls);
           } else {
             // Teacher: only subjects they teach for this class
             const isJSS = cls.startsWith("JSS");
@@ -11659,9 +12010,7 @@ ANSWER: B</pre
 
           let subjectList = [];
           if (r === "Admin" || r === "Head") {
-            subjectList = cls.startsWith("JSS")
-              ? JSS_SUBJECTS
-              : SSS_SUBJECTS.All;
+            subjectList = subjectsForClass(cls);
           } else {
             const isJSS = cls.startsWith("JSS");
             this.state.currentUser.subjects.forEach((s) => {
@@ -12997,7 +13346,7 @@ ANSWER: B</pre
           s.innerHTML = "<option disabled selected>Subject</option>";
           c.innerHTML = "<option disabled selected>Class</option>";
           if (!l) return;
-          const subs = l === "JSS" ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+          const subs = subjectChoices(l);
           subs.forEach(
             (sub) => (s.innerHTML += `<option value="${sub}">${sub}</option>`),
           );
@@ -13272,6 +13621,14 @@ ANSWER: B</pre
               "app.loadAdminStudentsId()",
               true,
             ],
+            [
+              "fa-signature",
+              "#be185d",
+              "Signatures",
+              "Upload Principal & Class Teacher signatures",
+              "app.loadSignaturePage()",
+              false,
+            ],
           ];
 
           if (this.isPryUser()) {
@@ -13400,6 +13757,10 @@ ANSWER: B</pre
             return;
           }
           this.state.navActive = "dash";
+          // A new session/term must be confirmed before every score-entry visit
+          this.state.entry = null;
+          this.state.inArchive = false;
+          this.ensureAcademicInfo();
           this.showSection("section-landing");
           this.renderLanding();
         },
@@ -13479,6 +13840,14 @@ ANSWER: B</pre
               );
             if (isAdmin)
               html += tile(
+                "fa-calendar-days",
+                "#8b5cf6",
+                "Academic Setup",
+                "Term calendar (auto session/term) & class history per session",
+                "app.openAcademicSetup()",
+              );
+            if (isAdmin)
+              html += tile(
                 "fa-box-archive",
                 "#f59e0b",
                 "Past Results Archive",
@@ -13509,6 +13878,7 @@ ANSWER: B</pre
           "app.loadElearningSection()": "section-elearning",
           "app.loadAdminRequests()": "section-admin-requests",
           "app.loadAdminStudentsId()": "section-admin-students-id",
+          "app.loadSignaturePage()": "section-signature",
         },
 
         renderSidebar: function (cards, role) {
@@ -13705,7 +14075,7 @@ ANSWER: B</pre
           s.innerHTML = "<option disabled selected>Subject</option>";
           c.innerHTML = "<option disabled selected>Class</option>";
           if (!level) return;
-          const subs = level === "JSS" ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+          const subs = subjectChoices(level);
           subs.forEach(
             (sub) => (s.innerHTML += `<option value="${sub}">${sub}</option>`),
           );
@@ -13721,6 +14091,8 @@ ANSWER: B</pre
           const c = document.getElementById("settingsSubjectClass").value;
           if (!s || s === "Subject" || !c || c === "Class")
             return this.showToast("Select valid subject and class", "error");
+          if (!subjectFitsClass(s, c))
+            return this.showToast(`${s} is not offered in ${c}`, "error");
 
           const exists = this.state.settingsSubjects.some(
             (sub) => sub.subject === s && sub.class === c,
@@ -13889,7 +14261,7 @@ ANSWER: B</pre
           s.innerHTML = "<option disabled selected>Subject</option>";
           c.innerHTML = "<option disabled selected>Class</option>";
           if (!level) return;
-          const subs = level === "JSS" ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+          const subs = subjectChoices(level);
           subs.forEach(
             (sub) => (s.innerHTML += `<option value="${sub}">${sub}</option>`),
           );
@@ -13905,6 +14277,8 @@ ANSWER: B</pre
           const c = document.getElementById("modifierSubjectClass").value;
           if (!s || s === "Subject" || !c || c === "Class")
             return this.showToast("Select valid subject and class", "error");
+          if (!subjectFitsClass(s, c))
+            return this.showToast(`${s} is not offered in ${c}`, "error");
 
           const exists = this.state.modifierSubjects.some(
             (sub) => sub.subject === s && sub.class === c,
@@ -14539,6 +14913,7 @@ ANSWER: B</pre
         // --- ADMIN MANAGE CLASSES ---
         loadClassSelectionForAdmin: function (resultType) {
           this.state.viewContext.resultType = resultType;
+          this.state.inArchive = resultType === "archive";
           this.loadClassList("admin-manage");
         },
 
@@ -14546,6 +14921,20 @@ ANSWER: B</pre
           this.state.viewContext.cls = cls;
           this.state.viewContext.resultType =
             resultType || this.state.viewContext.resultType;
+          const isArchiveView = this.state.viewContext.resultType === "archive";
+          this.state.inArchive = isArchiveView;
+          if (isArchiveView) {
+            await this.ensureAcademicInfo();
+            if (!this.state.archiveSession) {
+              const ss = this.state.sessions || [];
+              this.state.archiveSession = ss[1] || ss[0] || "";
+              this.state.archiveTerm = "1st";
+            }
+          } else if (!this.state.entry) {
+            return this.promptEntryPeriod(() =>
+              this.loadAdminRoster(cls, resultType),
+            );
+          }
 
           this.showSection("section-admin-roster");
           // ← ADD THIS LINE:
@@ -14573,7 +14962,20 @@ ANSWER: B</pre
             addBtn.style.display = "inline-flex";
           }
 
-          const stds = await GoogleSheetService.loadStudents(cls);
+          const per = this.getPeriod();
+          const oldBar = document.getElementById("roster-period-bar");
+          if (oldBar) oldBar.remove();
+          document
+            .getElementById("roster-breadcrumbs")
+            .insertAdjacentHTML(
+              "afterend",
+              this.rosterPeriodBarHtml(isArchiveView),
+            );
+          const stds = await GoogleSheetService.loadStudents(
+            cls,
+            per.session,
+            per.term,
+          );
           const tbody = document.getElementById("admin-roster-tbody");
           tbody.innerHTML = "";
 
@@ -14628,6 +15030,12 @@ ANSWER: B</pre
 
         // --- DIRECTORY (Score Entry) ---
         loadClassList: function (mode) {
+          if (mode === "exam" || mode === "midterm") {
+            this.state.inArchive = false;
+            // Session & term must be chosen before any score entry starts
+            if (!this.state.entry)
+              return this.promptEntryPeriod(() => this.loadClassList(mode));
+          }
           this.state.viewContext.mode = mode;
           let classesToShow = [];
           const r = this.state.currentUser.role;
@@ -14704,7 +15112,341 @@ ANSWER: B</pre
           }
         },
 
+        // ==========================================
+        // ACADEMIC PERIOD (session / term) - picked before score entry
+        // ==========================================
+        getPeriod: function () {
+          if (this.state.inArchive && this.state.archiveSession)
+            return {
+              session: this.state.archiveSession,
+              term: this.state.archiveTerm || "1st",
+            };
+          const e = this.state.entry || this.state.active || {};
+          return { session: e.session || "", term: e.term || "" };
+        },
+        getEntrySession: function () {
+          return this.getPeriod().session;
+        },
+        ensureAcademicInfo: async function (force) {
+          if (this.state.active && !force) return;
+          try {
+            const res = await GoogleSheetService._post("getAcademicInfo", {
+              school: "sec",
+            });
+            if (res && res.status === "success") {
+              this.state.active = res.active;
+              this.state.sessions = res.sessions || [];
+              this.state.calendar = res.calendar || [];
+              this.populateSessionSelects();
+            }
+          } catch (e) {
+            console.warn("Academic info failed", e);
+          }
+        },
+        populateSessionSelects: function () {
+          const ss = this.state.sessions || [];
+          if (!ss.length) return;
+          const pick = (this.state.entry || this.state.active || {}).session;
+          ["printSession", "perfSessionSelect"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerHTML = ss
+              .map((s) => `<option value="${s}">${s}</option>`)
+              .join("");
+            if (pick) el.value = pick;
+          });
+          const pt = document.getElementById("printTerm");
+          const pr = this.state.entry || this.state.active;
+          if (pt && pr) pt.value = pr.term;
+          const ft = document.getElementById("perfTermSelect");
+          if (ft && pr) ft.value = pr.term;
+        },
+        syncPrintPeriod: function (archive) {
+          const p = archive
+            ? {
+                session: this.state.archiveSession,
+                term: this.state.archiveTerm,
+              }
+            : this.state.entry;
+          if (!p || !p.session) return;
+          const a = document.getElementById("printSession");
+          const b = document.getElementById("printTerm");
+          if (a) a.value = p.session;
+          if (b && p.term) b.value = p.term;
+        },
+        periodBannerHtml: function () {
+          const e = this.state.entry;
+          if (!e) return "";
+          const a = this.state.active;
+          const off = a && (a.session !== e.session || a.term !== e.term);
+          const isAdmin = ["Admin", "Head"].includes(
+            this.state.currentUser.role,
+          );
+          return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border-radius:8px;font-size:0.85rem;background:${off ? "#fef3c7" : "#e0f2fe"};color:#1e293b;">
+            <i class="fas fa-calendar-days"></i>
+            <strong>${e.session} &middot; ${e.term} Term</strong>
+            ${off ? "<span>(not the current term)</span>" : "<span>(current term)</span>"}
+            ${isAdmin ? `<button class="btn btn-outline btn-sm" onclick="app.changeEntryPeriod()">Change</button>` : ""}
+          </div>`;
+        },
+        rosterPeriodBarHtml: function (isArchive) {
+          if (!isArchive)
+            return `<div id="roster-period-bar">${this.periodBannerHtml()}</div>`;
+          const ss = this.state.sessions || [];
+          const opt = (arr, cur) =>
+            arr
+              .map(
+                (v) =>
+                  `<option value="${v}" ${v === cur ? "selected" : ""}>${v}</option>`,
+              )
+              .join("");
+          return `<div id="roster-period-bar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border-radius:8px;background:#fef3c7;color:#1e293b;">
+            <i class="fas fa-box-archive"></i><strong>Session</strong>
+            <select id="archiveSessionSel" class="form-control" style="width:140px" onchange="app.setArchivePeriod()">${opt(ss, this.state.archiveSession)}</select>
+            <strong>Term</strong>
+            <select id="archiveTermSel" class="form-control" style="width:110px" onchange="app.setArchivePeriod()">${opt(["1st", "2nd", "3rd"], this.state.archiveTerm)}</select>
+            <span class="text-sm">Students are listed in the class they were in during this session.</span>
+          </div>`;
+        },
+        setArchivePeriod: function () {
+          this.state.archiveSession =
+            document.getElementById("archiveSessionSel").value;
+          this.state.archiveTerm =
+            document.getElementById("archiveTermSel").value;
+          this.loadAdminRoster(this.state.viewContext.cls, "archive");
+        },
+        promptEntryPeriod: async function (onDone) {
+          await this.ensureAcademicInfo();
+          const a = this.state.active;
+          if (!a)
+            return this.showToast(
+              "Could not load the current session. Check your connection.",
+              "error",
+            );
+          const isAdmin = ["Admin", "Head"].includes(
+            this.state.currentUser.role,
+          );
+          const cur = this.state.entry || a;
+          let ov = document.getElementById("modal-entry-period");
+          if (!ov) {
+            ov = document.createElement("div");
+            ov.id = "modal-entry-period";
+            ov.className = "modal-overlay";
+            document.body.appendChild(ov);
+          }
+          const ss = feUniq([a.session].concat(this.state.sessions || []));
+          const dis = isAdmin ? "" : "disabled";
+          ov.innerHTML = `<div class="modal">
+            <h3>Select Session &amp; Term</h3>
+            <p class="text-sm text-secondary">Scores are saved straight into the sheet of the session and term you pick here.</p>
+            <div class="form-group"><label>Session</label>
+              <select id="entrySessionSel" class="form-control" ${dis}>${ss.map((s) => `<option value="${s}" ${s === cur.session ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+            <div class="form-group"><label>Term</label>
+              <select id="entryTermSel" class="form-control" ${dis}>${["1st", "2nd", "3rd"].map((t) => `<option value="${t}" ${t === cur.term ? "selected" : ""}>${t} Term</option>`).join("")}</select></div>
+            ${
+              isAdmin
+                ? `<p class="text-sm text-secondary">Current term (from the calendar): <strong>${a.session} - ${a.term} Term</strong>. Change it only to correct an earlier term.</p>`
+                : `<p class="text-sm text-secondary">The system picked the current term automatically: <strong>${a.session} - ${a.term} Term</strong>. If this is wrong, tell the admin.</p>`
+            }
+            <div class="flex justify-between" style="margin-top:20px">
+              <button class="btn btn-outline" onclick="app.closeModals()">Cancel</button>
+              <button class="btn btn-primary" onclick="app.confirmEntryPeriod()">Continue</button>
+            </div></div>`;
+          this._entryCb = onDone;
+          ov.style.display = "flex";
+        },
+        confirmEntryPeriod: function () {
+          const isAdmin = ["Admin", "Head"].includes(
+            this.state.currentUser.role,
+          );
+          const a = this.state.active;
+          this.state.entry = isAdmin
+            ? {
+                session: document.getElementById("entrySessionSel").value,
+                term: document.getElementById("entryTermSel").value,
+              }
+            : { session: a.session, term: a.term };
+          this.closeModals();
+          this.populateSessionSelects();
+          const cb = this._entryCb;
+          this._entryCb = null;
+          if (cb) cb();
+        },
+        changeEntryPeriod: function () {
+          this.promptEntryPeriod(() => this.refreshAfterPeriodChange());
+        },
+        refreshAfterPeriodChange: function () {
+          const vc = this.state.viewContext;
+          const vis = (id) => {
+            const el = document.getElementById(id);
+            return el && !el.classList.contains("hidden");
+          };
+          if (vis("section-batch-entry"))
+            return this.loadBatchEntry(vc.cls, vc.sub);
+          if (vis("section-admin-roster"))
+            return this.loadAdminRoster(vc.cls, vc.resultType);
+          if (vis("section-student-detail"))
+            return this.loadStudentDetail(vc.sid);
+          if (vis("section-landing") && vc.cls && vc.mode !== "admin-manage")
+            return this.loadSubjectList(vc.cls);
+        },
+
+        // ==========================================
+        // ACADEMIC SETUP (admin): calendar + class history
+        // ==========================================
+        openAcademicSetup: async function () {
+          await this.ensureAcademicInfo(true);
+          let ov = document.getElementById("modal-academic-setup");
+          if (!ov) {
+            ov = document.createElement("div");
+            ov.id = "modal-academic-setup";
+            ov.className = "modal-overlay";
+            document.body.appendChild(ov);
+          }
+          const a = this.state.active || {};
+          const cal = (this.state.calendar || []).slice();
+          this._calRows = cal.length
+            ? cal
+            : [{ session: a.session || "", term: "1st", start: "" }];
+          ov.innerHTML = `<div class="modal" style="max-width:760px;max-height:90vh;overflow-y:auto">
+            <div class="flex justify-between items-center" style="margin-bottom:12px"><h3 style="margin:0">Academic Setup</h3>
+              <button class="btn btn-sm btn-outline" onclick="app.closeModals()"><i class="fas fa-times"></i></button></div>
+            <h4>1. Term calendar <span class="text-sm text-secondary">(session & term change automatically on these dates)</span></h4>
+            <p class="text-sm">Right now: <strong>${a.session} - ${a.term} Term</strong> ${a.source === "calendar" ? "" : "<em>(estimated from today's date - save the calendar below to make it exact)</em>"}</p>
+            <div id="cal-rows"></div>
+            <div class="flex gap-2" style="margin:8px 0 18px"><button class="btn btn-outline btn-sm" onclick="app.calAddRow()">+ Add term</button>
+              <button class="btn btn-primary btn-sm" onclick="app.saveCalendar()">Save calendar</button></div>
+            <hr>
+            <h4>2. Class history <span class="text-sm text-secondary">(which class each student was in, per session)</span></h4>
+            <div class="flex gap-2 items-center" style="flex-wrap:wrap">
+              <select id="chSession" class="form-control" style="width:150px">${(this.state.sessions || []).map((s) => `<option>${s}</option>`).join("")}</select>
+              <button class="btn btn-outline btn-sm" onclick="app.loadClassHistory()">Load</button>
+              <span class="text-sm text-secondary">Fixes which class past results show under.</span></div>
+            <div id="ch-area" style="margin-top:10px"></div></div>`;
+          this.renderCalRows();
+          ov.style.display = "flex";
+        },
+        renderCalRows: function () {
+          const ss = feUniq(
+            (this.state.sessions || [])
+              .concat([(this.state.active || {}).session])
+              .filter(Boolean),
+          );
+          document.getElementById("cal-rows").innerHTML =
+            this._calRows
+              .map(
+                (
+                  r,
+                  i,
+                ) => `<div class="flex gap-2" style="margin-bottom:6px;flex-wrap:wrap">
+              <input class="form-control" style="width:130px" list="calSessions" value="${r.session}" placeholder="2026/2027" onchange="app._calRows[${i}].session=this.value.trim()">
+              <select class="form-control" style="width:110px" onchange="app._calRows[${i}].term=this.value">${["1st", "2nd", "3rd"].map((t) => `<option value="${t}" ${t === r.term ? "selected" : ""}>${t} Term</option>`).join("")}</select>
+              <input type="date" class="form-control" style="width:170px" value="${r.start}" onchange="app._calRows[${i}].start=this.value">
+              <button class="btn btn-outline btn-sm" onclick="app._calRows.splice(${i},1);app.renderCalRows()">&times;</button></div>`,
+              )
+              .join("") +
+            `<datalist id="calSessions">${ss.map((s) => `<option value="${s}">`).join("")}</datalist>`;
+        },
+        calAddRow: function () {
+          this._calRows.push({
+            session: (this.state.active || {}).session || "",
+            term: "1st",
+            start: "",
+          });
+          this.renderCalRows();
+        },
+        saveCalendar: async function () {
+          const entries = this._calRows.filter(
+            (r) => r.session && r.term && r.start,
+          );
+          const res = await GoogleSheetService._post("saveAcademicCalendar", {
+            school: "sec",
+            entries,
+            role: this.state.currentUser.role,
+          });
+          if (res.status === "success") {
+            this.state.active = res.active;
+            this.state.sessions = res.sessions;
+            this.state.calendar = res.calendar;
+            this.populateSessionSelects();
+            this.showToast(
+              `Saved. Active now: ${res.active.session} - ${res.active.term} Term`,
+              "success",
+            );
+          } else this.showToast(res.message || "Could not save", "error");
+        },
+        loadClassHistory: async function () {
+          const session = document.getElementById("chSession").value;
+          const res = await GoogleSheetService._post("getClassHistory", {
+            school: "sec",
+            session,
+            role: this.state.currentUser.role,
+          });
+          if (res.status !== "success")
+            return this.showToast(res.message || "Failed", "error");
+          const active = (this.state.active || {}).session;
+          const back = Math.max(
+            0,
+            feSessionYear(active) - feSessionYear(session),
+          );
+          this._chSession = session;
+          this._chStudents = res.students;
+          const shift = (cls, n) => {
+            const i = CLASS_ORDER.indexOf(cls);
+            return i - n >= 0 && i !== -1 ? CLASS_ORDER[i - n] : "";
+          };
+          const opts = (sel) =>
+            `<option value="">- not enrolled -</option>` +
+            CLASS_ORDER.map(
+              (c) => `<option ${c === sel ? "selected" : ""}>${c}</option>`,
+            ).join("");
+          const rows = res.students
+            .map((s, i) => {
+              const sel =
+                s.histClass !== null
+                  ? s.histClass
+                  : res.hasHistory
+                    ? ""
+                    : shift(s.currentClass, back);
+              return `<tr><td>${s.name}<br><span class="text-sm text-secondary">${s.id}</span></td><td>${s.currentClass || "-"}</td>
+                <td><select class="form-control ch-sel" data-i="${i}">${opts(sel)}</select></td></tr>`;
+            })
+            .join("");
+          document.getElementById("ch-area").innerHTML = `
+            <p class="text-sm">${res.hasHistory ? "Saved history found for this session." : `No history saved yet. Classes are pre-filled assuming each student has been promoted ${back} time(s) since ${session}. <strong>Check them, especially repeaters and leavers.</strong>`}</p>
+            <div style="max-height:40vh;overflow:auto"><table class="table" style="width:100%"><thead><tr><th>Student</th><th>Class now</th><th>Class in ${session}</th></tr></thead><tbody>${rows}</tbody></table></div>
+            <button class="btn btn-primary" style="margin-top:10px" onclick="app.saveClassHistory()">Save class history for ${session}</button>`;
+        },
+        saveClassHistory: async function () {
+          const entries = [];
+          document.querySelectorAll(".ch-sel").forEach((el) => {
+            const s = this._chStudents[parseInt(el.dataset.i, 10)];
+            if (el.value)
+              entries.push({
+                adminNo: s.id,
+                className: el.value,
+                dept: s.histDept || s.currentDept || "",
+              });
+          });
+          const res = await GoogleSheetService._post("saveClassHistory", {
+            school: "sec",
+            session: this._chSession,
+            entries,
+            role: this.state.currentUser.role,
+          });
+          if (res.status === "success") {
+            GoogleSheetService.clearCache();
+            this.ensureAcademicInfo(true);
+            this.showToast(
+              `Saved ${res.saved} students for ${this._chSession}`,
+              "success",
+            );
+          } else this.showToast(res.message || "Could not save", "error");
+        },
+
         loadSubjectList: function (clsName) {
+          if (!this.state.entry)
+            return this.promptEntryPeriod(() => this.loadSubjectList(clsName));
           this.state.viewContext.cls = clsName;
           const r = this.state.currentUser.role;
           const isJSS = clsName.startsWith("JSS");
@@ -14712,7 +15454,7 @@ ANSWER: B</pre
           this.pushHistory("section-landing", clsName);
 
           if (r === "Admin" || r === "Head") {
-            subsToShow = isJSS ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+            subsToShow = subjectsForClass(clsName, this.getPeriod().session);
           } else {
             subsToShow = this.state.currentUser.subjects
               .filter(
@@ -14722,6 +15464,11 @@ ANSWER: B</pre
                   (s.class === "ALL SSS" && !isJSS),
               )
               .map((s) => s.subject);
+            // Only subjects the class actually offers this session (new JSS1/SSS1 lists)
+            const offered = subjectsForClass(clsName, this.getPeriod().session);
+            subsToShow = feUniq(
+              subsToShow.filter((x) => offered.indexOf(x) !== -1),
+            );
           }
 
           const grid = document.getElementById("landing-grid");
@@ -14735,6 +15482,7 @@ ANSWER: B</pre
                         <span>${clsName}</span>
                     </div>
                 `;
+          grid.innerHTML += this.periodBannerHtml();
 
           if (subsToShow.length === 0) {
             grid.innerHTML += `<p class="text-center">No subjects assigned.</p>`;
@@ -14761,6 +15509,8 @@ ANSWER: B</pre
         // --- BATCH SCORE ENTRY ---
         // --- BATCH SCORE ENTRY ---
         loadBatchEntry: async function (cls, sub) {
+          if (!this.state.entry)
+            return this.promptEntryPeriod(() => this.loadBatchEntry(cls, sub));
           this.state.viewContext.cls = cls;
           this.state.viewContext.sub = sub;
           const mode = this.state.viewContext.mode;
@@ -14772,6 +15522,7 @@ ANSWER: B</pre
             <span class="crumb-clickable" onclick="app.loadClassList('${mode}')">${dirName} Directory</span> > 
             <span class="crumb-clickable" onclick="app.loadSubjectList('${cls}')">${cls}</span> > 
             <span class="font-bold">${sub}</span>
+            ${this.periodBannerHtml()}
           `;
 
           const thead = document.getElementById("batch-headers");
@@ -14817,7 +15568,24 @@ ANSWER: B</pre
             </div>
           `;
 
-          const stds = await GoogleSheetService.loadStudents(cls);
+          let stds = await GoogleSheetService.loadStudents(
+            cls,
+            this.state.entry.session,
+            this.state.entry.term,
+          );
+          // New SSS1: students only sit general subjects + their own department's
+          if (
+            feNewCurr(cls, this.state.entry.session) &&
+            !cls.startsWith("JSS")
+          )
+            stds = stds.filter(
+              (st) =>
+                subjectsForClass(
+                  cls,
+                  this.state.entry.session,
+                  st.dept,
+                ).indexOf(sub) !== -1,
+            );
           const tbody = document.getElementById("batch-rows");
           tbody.innerHTML = "";
 
@@ -14928,6 +15696,10 @@ ANSWER: B</pre
         },
 
         saveBatchScores: async function () {
+          if (!this.state.entry)
+            return this.promptEntryPeriod(() =>
+              this.showToast("Period set - press Save again", "warning"),
+            );
           const rows = document.querySelectorAll("#batch-rows tr");
           const scores = {};
           const isMidTerm = this.state.viewContext.mode === "midterm";
@@ -14961,7 +15733,10 @@ ANSWER: B</pre
           }
 
           if (res && res.status === "success") {
-            this.showToast("Scores Saved Successfully", "success");
+            this.showToast(
+              `Scores saved to ${this.state.entry.session} - ${this.state.entry.term} Term`,
+              "success",
+            );
 
             // ════════════════════════════════════════════════════════════
             // DRAFT AUTO-SAVE: Destroy draft after successful save
@@ -14972,7 +15747,7 @@ ANSWER: B</pre
               this.state.viewContext.mode,
             );
           } else {
-            this.showToast("Error saving", "error");
+            this.showToast((res && res.message) || "Error saving", "error");
           }
         },
 
@@ -14985,7 +15760,11 @@ ANSWER: B</pre
 
           const s = res.info;
           const isJSS = s.class.startsWith("JSS");
-          const allSubs = isJSS ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+          const allSubs = subjectsForClass(
+            s.class,
+            this.getPeriod().session,
+            s.dept,
+          );
 
           const isMidTerm = this.state.viewContext.resultType === "midterm";
 
@@ -14997,14 +15776,16 @@ ANSWER: B</pre
             <span class="crumb-clickable" onclick="app.loadClassSelectionForAdmin('${isMidTerm ? "midterm" : "exam"}')">${dirType}</span> > 
             <span class="crumb-clickable" onclick="app.loadAdminRoster('${s.class}', '${isMidTerm ? "midterm" : "exam"}')">${s.class}</span> > 
             <span class="font-bold">${s.name}</span>
+            ${this.periodBannerHtml()}
           `;
 
           document.getElementById("det-name").textContent =
             s.name + (isMidTerm ? " (Mid-Term)" : " (Exam)");
 
           const canEdit =
-            this.state.currentUser.role === "Admin" ||
-            this.state.currentUser.role === "Head";
+            (this.state.currentUser.role === "Admin" ||
+              this.state.currentUser.role === "Head") &&
+            !this.state.inArchive;
           const inputStyle = canEdit
             ? ""
             : "border: none; background: transparent; padding: 0; color: inherit;";
@@ -15075,6 +15856,8 @@ ANSWER: B</pre
             }
           });
 
+          if (!this.state.entry)
+            return this.showToast("Pick a session and term first", "error");
           const res = await GoogleSheetService.saveAdminScores(
             sid,
             this.state.viewContext.cls,
@@ -15117,6 +15900,7 @@ ANSWER: B</pre
             if (classGroup) classGroup.style.display = "block";
             if (classSelect && this.state.viewContext.cls)
               classSelect.value = this.state.viewContext.cls;
+            this.syncPrintPeriod(true);
           }
 
           document.getElementById("modal-print-config").style.display = "flex";
@@ -15156,6 +15940,7 @@ ANSWER: B</pre
           const classSelect = document.getElementById("printConfigClass");
           if (classGroup) classGroup.style.display = "block";
           if (classSelect && cls) classSelect.value = cls;
+          this.syncPrintPeriod(true);
 
           document.getElementById("modal-print-config").style.display = "flex";
         },
@@ -15227,7 +16012,11 @@ ANSWER: B</pre
           this.toggleLoader(true);
 
           try {
-            const res = await GoogleSheetService.getFullResult(sid);
+            const res = await GoogleSheetService.getFullResult(
+              sid,
+              session,
+              term,
+            );
             if (!res.info || !res.scores) {
               this.toggleLoader(false);
               return this.showToast(
@@ -15241,7 +16030,11 @@ ANSWER: B</pre
             const isJSS = studentInfo.class.startsWith("JSS");
             const isMidTerm = this.state.viewContext.resultType === "midterm";
 
-            let subjectsList = isJSS ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+            let subjectsList = subjectsForClass(
+              studentInfo.class,
+              session,
+              studentInfo.dept,
+            );
 
             const classData = await GoogleSheetService.getClassScores(
               studentInfo.class,
@@ -15388,7 +16181,11 @@ ANSWER: B</pre
             const studentInfo = Object.assign({}, res.info, { class: cls });
             const scores = res.scores;
             const isJSS = cls.startsWith("JSS");
-            const subjectsList = isJSS ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+            const subjectsList = subjectsForClass(
+              cls,
+              session,
+              studentInfo.dept,
+            );
 
             // Class averages, also pulled from the same archived sheet
             const classData = await GoogleSheetService.getClassScores(
@@ -15480,7 +16277,11 @@ ANSWER: B</pre
 
             const studentInfo = Object.assign({}, res.info, { class: cls });
             const isJSS = cls.startsWith("JSS");
-            const subjectsList = isJSS ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+            const subjectsList = subjectsForClass(
+              cls,
+              session,
+              studentInfo.dept,
+            );
 
             // Fetches 1st/2nd from session-suffixed sheets and 3rd from the
             // base "{Group}_Scores" sheet - same helper the live cumulative
@@ -15584,7 +16385,8 @@ ANSWER: B</pre
 
           // Get config values from modal (or use defaults)
           const session =
-            document.getElementById("printSession")?.value || "2025/2026";
+            document.getElementById("printSession")?.value ||
+            feCurrentSession();
           const term = document.getElementById("printTerm")?.value || "1st";
           const nextTermDate =
             document.getElementById("printNextTerm")?.value ||
@@ -15610,7 +16412,11 @@ ANSWER: B</pre
           this.toggleLoader(true);
 
           try {
-            const students = await GoogleSheetService.loadStudents(cls);
+            const students = await GoogleSheetService.loadStudents(
+              cls,
+              session,
+              term,
+            );
             if (!students || students.length === 0) {
               this.toggleLoader(false);
               return this.showToast("No students found in this class", "error");
@@ -15621,7 +16427,11 @@ ANSWER: B</pre
 
             for (let i = 0; i < students.length; i++) {
               const s = students[i];
-              const res = await GoogleSheetService.getFullResult(s.id);
+              const res = await GoogleSheetService.getFullResult(
+                s.id,
+                session,
+                term,
+              );
               if (!res.info) continue;
 
               const studentInfo = res.info;
@@ -15629,7 +16439,11 @@ ANSWER: B</pre
               const isJSS = studentInfo.class.startsWith("JSS");
               const isMidTerm = this.state.viewContext.resultType === "midterm";
 
-              let subjectsList = isJSS ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+              let subjectsList = subjectsForClass(
+                studentInfo.class,
+                session,
+                studentInfo.dept,
+              );
 
               const classData = await GoogleSheetService.getClassScores(
                 studentInfo.class,
@@ -16030,7 +16844,11 @@ ANSWER: B</pre
           this.closeModals();
           this.toggleLoader(true);
 
-          const students = await GoogleSheetService.loadStudents(cls);
+          const students = await GoogleSheetService.loadStudents(
+            cls,
+            session,
+            term,
+          );
           if (!students || students.length === 0) {
             this.toggleLoader(false);
             return this.showToast("No students found in this class", "error");
@@ -16049,7 +16867,11 @@ ANSWER: B</pre
 
           for (let i = 0; i < students.length; i++) {
             const s = students[i];
-            const res = await GoogleSheetService.getFullResult(s.id);
+            const res = await GoogleSheetService.getFullResult(
+              s.id,
+              session,
+              term,
+            );
             if (!res.info) continue;
 
             const studentInfo = res.info;
@@ -16057,12 +16879,11 @@ ANSWER: B</pre
             const isJSS = studentInfo.class.startsWith("JSS");
 
             // 4. Determine Subjects List — always ALL subjects for SSS printing
-            let subjectsList;
-            if (isJSS) {
-              subjectsList = JSS_SUBJECTS;
-            } else {
-              subjectsList = SSS_SUBJECTS.All;
-            }
+            let subjectsList = subjectsForClass(
+              studentInfo.class,
+              session,
+              studentInfo.dept,
+            );
 
             allHtml += this.buildSingleReportHtml({
               studentInfo,
@@ -16122,7 +16943,11 @@ ANSWER: B</pre
           this.toggleLoader(true);
 
           // 2. Fetch Student Data
-          const res = await GoogleSheetService.getFullResult(sid);
+          const res = await GoogleSheetService.getFullResult(
+            sid,
+            session,
+            term,
+          );
           if (!res.info) {
             this.toggleLoader(false);
             this.showToast("Error loading student data", "error");
@@ -16178,12 +17003,7 @@ ANSWER: B</pre
           });
 
           // 4. Determine Subjects List — always ALL subjects for SSS printing
-          let subjectsList;
-          if (isJSS) {
-            subjectsList = JSS_SUBJECTS;
-          } else {
-            subjectsList = SSS_SUBJECTS.All;
-          }
+          let subjectsList = subjectsForClass(s.class, session, s.dept);
 
           // 5. Calculate Totals
           let grandTotalScore = 0;
@@ -16451,7 +17271,11 @@ ANSWER: B</pre
 
           try {
             // 2. Fetch Student Data
-            const res = await GoogleSheetService.getFullResult(sid);
+            const res = await GoogleSheetService.getFullResult(
+              sid,
+              session,
+              term,
+            );
             if (!res.info) {
               this.toggleLoader(false);
               this.showToast("Error loading student data", "error");
@@ -16462,12 +17286,7 @@ ANSWER: B</pre
             const isJSS = s.class.startsWith("JSS");
 
             // 3. Determine Subjects List
-            let subjectsList;
-            if (isJSS) {
-              subjectsList = JSS_SUBJECTS;
-            } else {
-              subjectsList = SSS_SUBJECTS.All;
-            }
+            let subjectsList = subjectsForClass(s.class, session, s.dept);
 
             // 4. Fetch ALL THREE TERMS DATA
             const allTermsData = await this.fetchAllTermsData(
@@ -16556,7 +17375,11 @@ ANSWER: B</pre
           this.toggleLoader(true);
 
           try {
-            const students = await GoogleSheetService.loadStudents(cls);
+            const students = await GoogleSheetService.loadStudents(
+              cls,
+              session,
+              term,
+            );
             if (!students || students.length === 0) {
               this.toggleLoader(false);
               return this.showToast("No students found in this class", "error");
@@ -16567,14 +17390,24 @@ ANSWER: B</pre
 
             for (let i = 0; i < students.length; i++) {
               const s = students[i];
-              const res = await GoogleSheetService.getFullResult(s.id);
+              const res = await GoogleSheetService.getFullResult(
+                s.id,
+                session,
+                term,
+              );
               if (!res.info) continue;
 
               const studentInfo = res.info;
               const isJSS = studentInfo.class.startsWith("JSS");
 
               let subjectsList;
-              if (isJSS) {
+              if (feNewCurr(studentInfo.class, session)) {
+                subjectsList = subjectsForClass(
+                  studentInfo.class,
+                  session,
+                  studentInfo.dept,
+                );
+              } else if (isJSS) {
                 subjectsList = JSS_SUBJECTS;
               } else {
                 subjectsList =
@@ -16660,7 +17493,11 @@ ANSWER: B</pre
           this.toggleLoader(true);
 
           try {
-            const res = await GoogleSheetService.getFullResult(sid);
+            const res = await GoogleSheetService.getFullResult(
+              sid,
+              session,
+              term,
+            );
             if (!res.info || !res.scores) {
               this.toggleLoader(false);
               return this.showToast(
@@ -16672,7 +17509,11 @@ ANSWER: B</pre
             const studentInfo = res.info;
             const isJSS = studentInfo.class.startsWith("JSS");
 
-            let subjectsList = isJSS ? JSS_SUBJECTS : SSS_SUBJECTS.All;
+            let subjectsList = subjectsForClass(
+              studentInfo.class,
+              session,
+              studentInfo.dept,
+            );
 
             // Fetch all terms data
             const allTermsData = await this.fetchAllTermsData(
@@ -17031,17 +17872,10 @@ ANSWER: B</pre
             try {
               let scoreSheetName;
 
-              // CRITICAL: 3rd term uses BASE sheet (no session/term suffix)
-              // 1st and 2nd terms use session-specific sheets
-              if (term === "3rd") {
-                // 3rd Term → JSS_Scores or SSS_Scores (NO suffix)
-                scoreSheetName = baseName;
-              } else {
-                // 1st/2nd Term → JSS_Scores_2025_2026_1st or _2nd
-                const s = String(session).replace(/\//g, "_");
-                const t = String(term).replace(/\s/g, "");
-                scoreSheetName = `${baseName}_${s}_${t}`;
-              }
+              // Every term (1st, 2nd and 3rd) has its own session-specific sheet
+              const s = String(session).replace(/\//g, "_");
+              const t = String(term).replace(/\s/g, "");
+              scoreSheetName = `${baseName}_${s}_${t}`;
 
               console.log(
                 `[DEBUG] Fetching ${term} term from sheet: ${scoreSheetName}`,
@@ -17051,14 +17885,14 @@ ANSWER: B</pre
               const classData = await GoogleSheetService.getClassScores(
                 className,
                 "exam",
-                term === "3rd" ? "" : session, // Empty string for 3rd term
+                session,
                 term,
               );
 
               // Fetch individual student result
               const studentRes = await GoogleSheetService.getFullResult(
                 studentId,
-                term === "3rd" ? "" : session, // Empty string for 3rd term
+                session,
                 term,
               );
               const scores = studentRes.scores || {};
@@ -23091,6 +23925,474 @@ ANSWER: B</pre
           var d = $("adCbt");
           if (d && d.offsetParent !== null && S.st) window.CBTC.paintChips(d);
         }, 30000);
+      })();
+    </script>
+    <div id="dlProg"></div>
+    <script>
+      (function () {
+        const A = app;
+        const $ = (id) => document.getElementById(id);
+
+        /* ---------- signature storage ---------- */
+        async function loadSigs() {
+          try {
+            const r = await fetch(GoogleSheetService.URL, {
+              method: "POST",
+              body: JSON.stringify({ action: "getSignatures", school: "sec" }),
+            });
+            const j = await r.json();
+            if (j.status === "success") A.sigMap = j.signatures || {};
+          } catch (e) {}
+        }
+        function ensureSigs() {
+          if (A.sigMap) return Promise.resolve();
+          return (A._sigP =
+            A._sigP || loadSigs().finally(() => (A._sigP = null)));
+        }
+
+        /* ---------- read NAME / CLASS from a report card ---------- */
+        function field(card, label) {
+          const s = [...card.querySelectorAll("strong")].find(
+            (x) => x.textContent.trim() === label,
+          );
+          return s && s.nextSibling ? s.nextSibling.textContent.trim() : "";
+        }
+        const cardClass = (c) => field(c, "CLASS:").split(/[\s(]/)[0];
+
+        /* put saved signatures on the blank signature lines */
+        function applySigs(root) {
+          root.querySelectorAll(".report-card").forEach((card) => {
+            const cls = cardClass(card);
+            card.querySelectorAll("p").forEach((p) => {
+              const t = p.textContent.trim();
+              const key =
+                t === "Class Teacher's Signature"
+                  ? cls
+                  : t === "Principal's Signature"
+                    ? "HEAD"
+                    : null;
+              const data = key && A.sigMap && A.sigMap[key];
+              const line = p.previousElementSibling;
+              if (data && line && !line.querySelector("img.sig-img")) {
+                const im = document.createElement("img");
+                im.className = "sig-img";
+                im.src = data;
+                im.style.cssText =
+                  "display:block;width:100%;height:100%;object-fit:contain";
+                line.style.display = "flex";
+                line.style.alignItems = "flex-end";
+                line.appendChild(im);
+              }
+            });
+          });
+        }
+
+        /* ---------- PDF download ---------- */
+        function termSlug() {
+          const v = ($("printTerm") || {}).value || "";
+          return /^\d(st|nd|rd)$/.test(v) ? v + "-term" : "term";
+        }
+        function fileName(card) {
+          const mid =
+            A.state.viewContext && A.state.viewContext.resultType === "midterm";
+          const nm = field(card, "NAME:")
+            .toLowerCase()
+            .replace(/[\\/:*?"<>|]/g, "")
+            .trim()
+            .split(/\s+/)
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join("-");
+          return `${nm || "Student"}-${termSlug()}-${mid ? "midterm-report" : "report"}`;
+        }
+        function saveBlob(blob, name) {
+          const u = URL.createObjectURL(blob),
+            a = document.createElement("a");
+          a.href = u;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(u), 5000);
+        }
+        async function cardToPdf(card) {
+          if (!window.html2canvas || !window.jspdf)
+            throw new Error(
+              "PDF tools did not load. Check internet and refresh.",
+            );
+          const host = document.createElement("div");
+          host.className = "pdf-host";
+          host.style.cssText =
+            "position:absolute;left:-10000px;top:0;width:703px;background:#fff;color:#000;font-family:'Times New Roman',serif;font-size:.82rem;line-height:1.35";
+          host.innerHTML =
+            "<style>.pdf-host table{font-size:.78rem}.pdf-host th,.pdf-host td{padding:4px 6px!important}</style>";
+          host.appendChild(card.cloneNode(true));
+          document.body.appendChild(host);
+          try {
+            await Promise.all(
+              [...host.querySelectorAll("img")].map((im) =>
+                im.complete
+                  ? null
+                  : new Promise((r) => {
+                      im.onload = r;
+                      im.onerror = r;
+                      setTimeout(r, 3000);
+                    }),
+              ),
+            );
+            await new Promise((r) => setTimeout(r, 60));
+            const canvas = await html2canvas(host, {
+              scale: 2,
+              backgroundColor: "#fff",
+              useCORS: true,
+              logging: false,
+              x: 0,
+              y: 0,
+              scrollX: 0,
+              scrollY: 0,
+            });
+            const pdf = new window.jspdf.jsPDF({
+              unit: "mm",
+              format: "a4",
+              orientation: "portrait",
+            });
+            const m = 12,
+              maxW = 186,
+              maxH = 273;
+            let w = maxW,
+              h = (canvas.height * w) / canvas.width;
+            if (h > maxH) {
+              h = maxH;
+              w = (canvas.width * h) / canvas.height;
+            }
+            pdf.addImage(
+              canvas.toDataURL("image/jpeg", 0.95),
+              "JPEG",
+              (210 - w) / 2,
+              m,
+              w,
+              h,
+            );
+            return pdf.output("blob");
+          } finally {
+            host.remove();
+          }
+        }
+        async function downloadFromArea(area) {
+          const cards = [...area.querySelectorAll(".report-card")];
+          const prog = $("dlProg");
+          try {
+            const zip = cards.length > 1 ? new JSZip() : null,
+              used = {};
+            for (let i = 0; i < cards.length; i++) {
+              prog.style.display = "block";
+              prog.textContent = `Creating PDF ${i + 1} of ${cards.length}...`;
+              await new Promise((r) => setTimeout(r, 20));
+              const blob = await cardToPdf(cards[i]);
+              let base = fileName(cards[i]);
+              used[base] = (used[base] || 0) + 1;
+              if (used[base] > 1) base += "-" + used[base];
+              if (!zip) {
+                saveBlob(blob, base + ".pdf");
+                break;
+              }
+              zip.file(base + ".pdf", blob);
+            }
+            if (zip) {
+              prog.textContent = "Zipping files...";
+              const classes = [...new Set(cards.map(cardClass))];
+              const mid =
+                A.state.viewContext &&
+                A.state.viewContext.resultType === "midterm";
+              saveBlob(
+                await zip.generateAsync({ type: "blob" }),
+                `${classes.length === 1 ? classes[0] : "All-Classes"}-${termSlug()}-${mid ? "midterm-" : ""}reports.zip`,
+              );
+            }
+            A.showToast("Download ready", "success");
+          } catch (e) {
+            console.error(e);
+            A.showToast("Could not create PDF: " + e.message, "error");
+          } finally {
+            prog.style.display = "none";
+          }
+        }
+
+        /* ---------- hook: every print flow ends in window.print() ---------- */
+        const origPrint = window.print.bind(window);
+        window.print = async function () {
+          const area = $("printable-area");
+          const has = area && area.querySelector(".report-card");
+          if (has) {
+            await ensureSigs();
+            applySigs(area);
+          }
+          if (A._dlMode && has) {
+            A._dlMode = false;
+            return downloadFromArea(area);
+          }
+          A._dlMode = false;
+          return origPrint();
+        };
+        // opening a print screen normally cancels any pending download mode
+        [
+          "printResult",
+          "printAllResults",
+          "printStudentResult",
+          "printArchiveStudentResult",
+          "openPrintConfigForEcopy",
+        ].forEach((n) => {
+          const o = A[n];
+          if (typeof o !== "function") return;
+          A[n] = function (...a) {
+            const dl = !!A._dl;
+            A._dl = false;
+            A._dlMode = dl;
+            const r = o.apply(A, a);
+            const b = document.querySelector(
+              "#modal-print-config .btn-primary",
+            );
+            const h = document.querySelector("#modal-print-config h3");
+            if (b)
+              b.innerHTML = dl
+                ? '<i class="fas fa-download"></i> Download PDF'
+                : '<i class="fas fa-print"></i> Generate Report';
+            if (h)
+              h.textContent = dl
+                ? "Download Configuration"
+                : "Print Configuration";
+            return r;
+          };
+        });
+        A.startDownload = (fn, ...a) => {
+          A._dl = true;
+          return A[fn](...a);
+        };
+
+        /* ---------- signature page ---------- */
+        function sigTargets() {
+          const u = A.state.currentUser,
+            r = u.role;
+          if (r === "Admin" || r === "Head")
+            return [{ key: "HEAD", label: "Principal" }].concat(
+              ALL_CLASSES.map((c) => ({
+                key: c,
+                label: "Class Teacher - " + c,
+              })),
+            );
+          let cl = [];
+          if (u.assignedClass && ALL_CLASSES.includes(u.assignedClass))
+            cl = [u.assignedClass];
+          else
+            (u.subjects || []).forEach((s) => {
+              if (s.class === "ALL JSS") cl.push("JSS1", "JSS2", "JSS3");
+              else if (s.class === "ALL SSS") cl.push("SSS1", "SSS2", "SSS3");
+              else if (ALL_CLASSES.includes(s.class)) cl.push(s.class);
+            });
+          return [...new Set(cl)].map((c) => ({
+            key: c,
+            label: "Class Teacher - " + c,
+          }));
+        }
+        A.loadSignaturePage = async function () {
+          A.showSection("section-signature");
+          const t = sigTargets();
+          $("sg-target").innerHTML = t
+            .map((x) => `<option value="${x.key}">${x.label}</option>`)
+            .join("");
+          if (!t.length)
+            A.showToast("No class found for your account", "warning");
+          $("sg-file").value = "";
+          $("sg-work").style.display = "none";
+          A._sgResult = null;
+          await ensureSigs();
+          A.sgCurrent();
+        };
+        A.sgCurrent = function () {
+          const d = (A.sigMap || {})[$("sg-target").value];
+          $("sg-current").innerHTML = d
+            ? `<div class="sg-demo"><div class="ln"><img src="${d}"></div>Saved signature</div>
+         <button class="btn btn-outline btn-sm" style="color:#dc2626;border-color:#dc2626" onclick="app.sgDelete()">🗑️ Remove</button>`
+            : '<span style="color:#64748b">No signature saved yet.</span>';
+        };
+        A.sgFile = function (input) {
+          const f = input.files && input.files[0];
+          if (!f) return;
+          if (!/^image\//.test(f.type))
+            return A.showToast("Please choose an image file", "error");
+          if (f.size > 15 * 1024 * 1024)
+            return A.showToast("Image too large (max 15MB)", "error");
+          const url = URL.createObjectURL(f),
+            img = new Image();
+          img.onload = () => {
+            const sc = Math.min(1, 1200 / Math.max(img.width, img.height));
+            const c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(img.width * sc));
+            c.height = Math.max(1, Math.round(img.height * sc));
+            const x = c.getContext("2d", { willReadFrequently: true });
+            x.fillStyle = "#fff";
+            x.fillRect(0, 0, c.width, c.height);
+            x.drawImage(img, 0, 0, c.width, c.height);
+            A._sgSrc = x.getImageData(0, 0, c.width, c.height);
+            $("sg-orig").src = url;
+            $("sg-work").style.display = "block";
+            A.sgProcess();
+          };
+          img.onerror = () => A.showToast("Could not read that image", "error");
+          img.src = url;
+        };
+        A.sgProcess = function () {
+          if (!A._sgSrc) return;
+          const level = parseInt($("sg-level").value);
+          $("sg-level-val").textContent = level;
+          const out = removeBg(A._sgSrc, level),
+            cv = $("sg-canvas");
+          if (!out) {
+            cv.width = 1;
+            cv.height = 1;
+            A._sgResult = null;
+            return A.showToast(
+              "No signature found. Lower the level or use a clearer photo.",
+              "warning",
+            );
+          }
+          cv.width = out.width;
+          cv.height = out.height;
+          cv.getContext("2d").drawImage(out, 0, 0);
+          A._sgResult = out.toDataURL("image/png");
+          $("sg-demo-img").src = A._sgResult;
+        };
+        A.sgSave = async function () {
+          if (!A._sgResult)
+            return A.showToast("Choose a signature photo first", "warning");
+          const key = $("sg-target").value;
+          if (!key) return A.showToast("No class selected", "warning");
+          const res = await GoogleSheetService._post("saveSignature", {
+            key,
+            imageData: A._sgResult,
+            uploadedBy: A.state.currentUser.name,
+          });
+          if (res.status !== "success")
+            return A.showToast(res.message || "Could not save", "error");
+          (A.sigMap = A.sigMap || {})[key] = A._sgResult;
+          A.showToast("Signature saved", "success");
+          $("sg-file").value = "";
+          $("sg-work").style.display = "none";
+          A.sgCurrent();
+        };
+        A.sgDelete = async function () {
+          const key = $("sg-target").value;
+          if (!confirm("Remove this saved signature?")) return;
+          const res = await GoogleSheetService._post("deleteSignature", {
+            key,
+          });
+          if (res.status !== "success")
+            return A.showToast(res.message || "Could not remove", "error");
+          if (A.sigMap) delete A.sigMap[key];
+          A.showToast("Signature removed", "success");
+          A.sgCurrent();
+        };
+
+        /* removes paper/background, trims empty space, returns a canvas (max 600x230) */
+        function removeBg(src, level) {
+          const W = src.width,
+            H = src.height,
+            d = src.data,
+            n = W * H;
+          const lum = new Uint8ClampedArray(n);
+          for (let i = 0, p = 0; i < n; i++, p += 4)
+            lum[i] = d[p] * 0.299 + d[p + 1] * 0.587 + d[p + 2] * 0.114;
+          const B = Math.max(16, Math.round(Math.min(W, H) / 20));
+          const gw = Math.ceil(W / B),
+            gh = Math.ceil(H / B);
+          const grid = new Float32Array(gw * gh),
+            hist = new Uint32Array(256);
+          for (let gy = 0; gy < gh; gy++)
+            for (let gx = 0; gx < gw; gx++) {
+              hist.fill(0);
+              let cnt = 0;
+              const y1 = Math.min(H, (gy + 1) * B),
+                x1 = Math.min(W, (gx + 1) * B);
+              for (let y = gy * B; y < y1; y++)
+                for (let x = gx * B; x < x1; x++) {
+                  hist[lum[y * W + x]]++;
+                  cnt++;
+                }
+              let acc = 0,
+                v = 0;
+              for (; v < 255; v++) {
+                acc += hist[v];
+                if (acc >= cnt * 0.85) break;
+              }
+              grid[gy * gw + gx] = v;
+            }
+          const bgAt = (x, y) => {
+            let fx = Math.min(gw - 1, Math.max(0, (x + 0.5) / B - 0.5));
+            let fy = Math.min(gh - 1, Math.max(0, (y + 0.5) / B - 0.5));
+            const x0 = Math.floor(fx),
+              y0 = Math.floor(fy);
+            const x2 = Math.min(gw - 1, x0 + 1),
+              y2 = Math.min(gh - 1, y0 + 1);
+            const tx = fx - x0,
+              ty = fy - y0;
+            const top = grid[y0 * gw + x0] * (1 - tx) + grid[y0 * gw + x2] * tx;
+            const bot = grid[y2 * gw + x0] * (1 - tx) + grid[y2 * gw + x2] * tx;
+            return top * (1 - ty) + bot * ty;
+          };
+          const lo = level,
+            hi = level + 45,
+            edge = Math.round(Math.min(W, H) * 0.015);
+          const out = new Uint8ClampedArray(n * 4);
+          const colCnt = new Uint32Array(W),
+            rowCnt = new Uint32Array(H);
+          for (let y = 0; y < H; y++)
+            for (let x = 0; x < W; x++) {
+              if (x < edge || y < edge || x >= W - edge || y >= H - edge)
+                continue;
+              const i = y * W + x,
+                p = i * 4,
+                bg = bgAt(x, y);
+              let a = (bg - lum[i] - lo) / (hi - lo);
+              if (a <= 0.03) continue;
+              if (a > 1) a = 1;
+              a = a * a * (3 - 2 * a);
+              const k = Math.max(a, 0.35);
+              for (let c = 0; c < 3; c++)
+                out[p + c] = (d[p + c] - (1 - a) * bg) / k;
+              out[p + 3] = a * 255;
+              if (a > 0.15) {
+                colCnt[x]++;
+                rowCnt[y]++;
+              }
+            }
+          let x0 = 0,
+            x1 = W - 1,
+            y0 = 0,
+            y1 = H - 1;
+          while (x0 < W && colCnt[x0] < 2) x0++;
+          while (x1 > x0 && colCnt[x1] < 2) x1--;
+          while (y0 < H && rowCnt[y0] < 2) y0++;
+          while (y1 > y0 && rowCnt[y1] < 2) y1--;
+          if (x0 >= x1 || y0 >= y1) return null;
+          x0 = Math.max(0, x0 - 4);
+          y0 = Math.max(0, y0 - 4);
+          x1 = Math.min(W - 1, x1 + 4);
+          y1 = Math.min(H - 1, y1 + 4);
+          const cw = x1 - x0 + 1,
+            ch = y1 - y0 + 1;
+          const full = document.createElement("canvas");
+          full.width = W;
+          full.height = H;
+          full.getContext("2d").putImageData(new ImageData(out, W, H), 0, 0);
+          const sc = Math.min(1, 600 / cw, 230 / ch);
+          const res = document.createElement("canvas");
+          res.width = Math.max(1, Math.round(cw * sc));
+          res.height = Math.max(1, Math.round(ch * sc));
+          const rc = res.getContext("2d");
+          rc.imageSmoothingQuality = "high";
+          rc.drawImage(full, x0, y0, cw, ch, 0, 0, res.width, res.height);
+          return res;
+        }
+        A._sgRemoveBg = removeBg; // exposed for testing
       })();
     </script>
   </body>
