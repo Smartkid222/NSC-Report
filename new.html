@@ -20102,6 +20102,8 @@ ANSWER: B</pre
         },
       };
 
+      // Expose app on window so GoogleSheetService._entryCtx() etc. can read app.state.entry
+      window.app = app;
       document.addEventListener("DOMContentLoaded", () => app.init());
       // Close kebab menus when clicking outside
       document.addEventListener("click", function (e) {
