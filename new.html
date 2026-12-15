@@ -9959,6 +9959,7 @@ ANSWER: B</pre
         "Digital Technology",
         "Livestock Farming",
         "Nigerian History",
+        "Yoruba",
         "Business Studies",
         "CRK / IRK",
         "Music",
@@ -10073,6 +10074,26 @@ ANSWER: B</pre
             (s) => subjectsForClass(c, s, "").indexOf(subject) !== -1,
           ),
         );
+      }
+
+      // Match a teacher's allocated subject to the class's official list
+      // (ignores spaces/capitals and maps old names to new-curriculum names)
+      const SUBJECT_ALIASES = {
+        "crs/irs": "crk/irk", // JSS1 new curriculum
+      };
+      function feKey(s) {
+        return String(s || "")
+          .toLowerCase()
+          .replace(/\s+/g, "");
+      }
+      function matchOffered(subject, offered) {
+        const k = feKey(subject),
+          a = SUBJECT_ALIASES[k];
+        for (const o of offered) {
+          const ok = feKey(o);
+          if (ok === k || (a && ok === a)) return o;
+        }
+        return null;
       }
 
       const SSS_SUBJECTS = {
@@ -15836,7 +15857,7 @@ ANSWER: B</pre
             // Only subjects the class actually offers this session (new JSS1/SSS1 lists)
             const offered = subjectsForClass(clsName, this.getPeriod().session);
             subsToShow = feUniq(
-              subsToShow.filter((x) => offered.indexOf(x) !== -1),
+              subsToShow.map((x) => matchOffered(x, offered)).filter(Boolean),
             );
           }
 
