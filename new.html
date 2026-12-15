@@ -15066,6 +15066,7 @@ ANSWER: B</pre
           statsContainer.innerHTML = statsHtml;
           // ← ADD THIS LINE:
           this.injectShareBar("section-performance", "broadsheet-tbody");
+          UCL.syncBackground(isUCL);
         },
 
         // NEW: Handle Session/Term change in Fees
