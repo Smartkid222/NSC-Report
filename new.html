@@ -5112,8 +5112,14 @@ max-height: 350px !important;
       }
     </style>
     <style>
-      /* ===== UCL INTRO OVERLAY ===== */
+      /* ===== SSS1 / SSS2 THEMED INTRO + TABLE (Champions League / Europa League) ===== */
       #ucl-intro {
+        --ov1: #0d2a8a;
+        --ov2: #061552;
+        --ov3: #020a2e;
+        --glow: #7fd4ff;
+        --cap: #7fe4ff;
+        --star: #fff;
         position: fixed;
         inset: 0;
         z-index: 99999;
@@ -5123,14 +5129,22 @@ max-height: 350px !important;
         flex-direction: column;
         background: radial-gradient(
           ellipse at 50% 40%,
-          #0d2a8a 0%,
-          #061552 45%,
-          #020a2e 100%
+          var(--ov1) 0%,
+          var(--ov2) 45%,
+          var(--ov3) 100%
         );
         color: #fff;
         overflow: hidden;
         font-family:
           "Barlow Condensed", "Oswald", "Arial Narrow", Inter, sans-serif;
+      }
+      #ucl-intro.uel {
+        --ov1: #5a3300;
+        --ov2: #1c1200;
+        --ov3: #000;
+        --glow: #ffa733;
+        --cap: #ff9d1a;
+        --star: #ffd9a0;
       }
       #ucl-intro.show {
         display: flex;
@@ -5185,13 +5199,13 @@ max-height: 350px !important;
         animation: uclTwinkle 3s ease-in-out infinite;
         background-image:
           radial-gradient(2px 2px at 12% 18%, #fff, transparent),
-          radial-gradient(2px 2px at 30% 70%, #9fd8ff, transparent),
+          radial-gradient(2px 2px at 30% 70%, var(--glow), transparent),
           radial-gradient(1.5px 1.5px at 48% 12%, #fff, transparent),
           radial-gradient(2px 2px at 66% 82%, #fff, transparent),
-          radial-gradient(1.5px 1.5px at 82% 28%, #9fd8ff, transparent),
+          radial-gradient(1.5px 1.5px at 82% 28%, var(--glow), transparent),
           radial-gradient(2px 2px at 92% 64%, #fff, transparent),
           radial-gradient(1.5px 1.5px at 7% 88%, #fff, transparent),
-          radial-gradient(2px 2px at 58% 45%, #9fd8ff, transparent);
+          radial-gradient(2px 2px at 58% 45%, var(--glow), transparent);
       }
       .ucl-ring {
         position: relative;
@@ -5208,10 +5222,10 @@ max-height: 350px !important;
         background: radial-gradient(
           circle,
           #ffffff 0%,
-          #7fd4ff 40%,
-          rgba(127, 212, 255, 0) 70%
+          var(--glow) 40%,
+          transparent 70%
         );
-        box-shadow: 0 0 60px 10px rgba(127, 212, 255, 0.55);
+        box-shadow: 0 0 60px 10px var(--glow);
       }
       .ucl-ring span {
         position: absolute;
@@ -5223,8 +5237,11 @@ max-height: 350px !important;
         line-height: 36px;
         text-align: center;
         font-size: 34px;
-        color: #fff;
-        text-shadow: 0 0 18px #7fd4ff;
+        color: var(--star);
+        text-shadow: 0 0 18px var(--glow);
+        transform: rotate(calc(var(--i) * 45deg)) translateY(-84px);
+      }
+      #ucl-intro.uel .ucl-ring span {
         transform: rotate(calc(var(--i) * 45deg)) translateY(-84px);
       }
       .ucl-caption {
@@ -5241,13 +5258,13 @@ max-height: 350px !important;
       .ucl-sub {
         font-size: clamp(1rem, 4vw, 1.8rem);
         letter-spacing: 0.45em;
-        color: #7fe4ff;
+        color: var(--cap);
         margin-top: 8px;
       }
       .ucl-small {
         font-size: 0.95rem;
         letter-spacing: 0.2em;
-        color: #b9c8ff;
+        color: #d0d0d0;
         margin-top: 10px;
       }
       #ucl-skip,
@@ -5271,21 +5288,47 @@ max-height: 350px !important;
         bottom: 50%;
         left: 50%;
         transform: translateX(-50%);
-        background: #00a8e8;
-        border-color: #00a8e8;
+        background: var(--cap);
+        border-color: var(--cap);
+        color: #000;
         font-weight: 700;
         padding: 14px 28px;
       }
 
-      /* ===== UCL-STYLE BROADSHEET TABLE (SSS1) ===== */
+      /* table: Champions League colours (default for any themed class) */
       #broadsheet-container.ucl-mode {
-        background: linear-gradient(180deg, #0a1f6e, #030c36) !important;
+        --bg1: #0a1f6e;
+        --bg2: #030c36;
+        --head: #0b2a9a;
+        --headtx: #7fe4ff;
+        --pct: #00e0ff;
+        --t3: #ffd400;
+        --t8: #00c2ff;
+        --low: #ff3b5c;
+        --muted: #9fb4ff;
+        --hover: rgba(0, 194, 255, 0.2);
+        --bar: #38bdf8;
+        background: linear-gradient(180deg, var(--bg1), var(--bg2)) !important;
         color: #fff !important;
         border-radius: 14px;
         padding: 18px;
         font-family:
           "Barlow Condensed", "Oswald", "Arial Narrow", Inter, sans-serif;
-        scrollbar-color: #38bdf8 #061552 !important;
+        scrollbar-color: var(--bar) var(--bg2) !important;
+      }
+      /* Europa League colours (SSS2): orange and black */
+      #broadsheet-container.ucl-mode.uel-mode {
+        --bg1: #1d1d1d;
+        --bg2: #050505;
+        --head: #f68e00;
+        --headtx: #111;
+        --pct: #ff9d1a;
+        --t3: #f68e00;
+        --t8: #ffffff;
+        --low: #ff3b5c;
+        --muted: #c9c9c9;
+        --hover: rgba(246, 142, 0, 0.22);
+        --bar: #f68e00;
       }
       #broadsheet-container.ucl-mode h3 {
         color: #fff;
@@ -5294,7 +5337,7 @@ max-height: 350px !important;
         font-size: 1.5rem;
       }
       #broadsheet-container.ucl-mode small {
-        color: #9fb4ff !important;
+        color: var(--muted) !important;
       }
       #broadsheet-container.ucl-mode table {
         border-collapse: separate !important;
@@ -5305,14 +5348,15 @@ max-height: 350px !important;
         background: transparent !important;
       }
       #broadsheet-container.ucl-mode th {
-        background: #0b2a9a !important;
-        color: #7fe4ff !important;
+        background: var(--head) !important;
+        color: var(--headtx) !important;
         text-transform: uppercase;
         letter-spacing: 0.08em;
         font-size: 0.8rem;
         padding: 10px 8px;
         border: 0 !important;
         text-align: center;
+        font-weight: 800;
       }
       #broadsheet-container.ucl-mode th:nth-child(3) {
         text-align: left;
@@ -5330,21 +5374,21 @@ max-height: 350px !important;
       }
       #broadsheet-container.ucl-mode td:last-child {
         border-radius: 0 8px 8px 0;
-        color: #00e0ff !important;
+        color: var(--pct) !important;
         font-size: 1.1rem;
         font-weight: 800;
       }
       #broadsheet-container.ucl-mode tr.ucl-top3 td:first-child {
-        border-left-color: #ffd400 !important;
+        border-left-color: var(--t3) !important;
       }
       #broadsheet-container.ucl-mode tr.ucl-top8 td:first-child {
-        border-left-color: #00c2ff !important;
+        border-left-color: var(--t8) !important;
       }
       #broadsheet-container.ucl-mode tr.ucl-low td:first-child {
-        border-left-color: #ff3b5c !important;
+        border-left-color: var(--low) !important;
       }
       #broadsheet-container.ucl-mode tr:hover td {
-        background: rgba(0, 194, 255, 0.2) !important;
+        background: var(--hover) !important;
       }
       #broadsheet-container.ucl-mode .perf-name-cell strong {
         text-transform: uppercase;
@@ -5357,7 +5401,7 @@ max-height: 350px !important;
         margin: 0 0 10px;
         font-size: 0.8rem;
         letter-spacing: 0.06em;
-        color: #b9c8ff;
+        color: var(--muted);
       }
       .ucl-legend i {
         display: inline-block;
@@ -5379,7 +5423,7 @@ max-height: 350px !important;
         letter-spacing: 0.05em;
       }
       #ucl-music-btn:hover {
-        background: rgba(0, 194, 255, 0.35);
+        background: var(--hover);
       }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -14841,7 +14885,7 @@ ANSWER: B</pre
 
           const isMidTerm = type === "midterm";
           const isUCL = UCL.isUclClass(className);
-          container.classList.toggle("ucl-mode", isUCL);
+          UCL.applyTheme(container, className);
           if (!isUCL) UCL.stopBg();
 
           // Store data for modal access
@@ -15051,9 +15095,9 @@ ANSWER: B</pre
           // 7. Render to DOM
           container.innerHTML = `
             <div style="margin-bottom:1.5rem;">
-              <h3 style="margin:0;">${isUCL ? "🏆 " : ""}${className} – ${isMidTerm ? "Mid-Term" : "Exam"} ${isUCL ? "Champions Table" : "Broadsheet"}</h3>
+              <h3 style="margin:0;">${isUCL ? "🏆 " : ""}${className} – ${isMidTerm ? "Mid-Term" : "Exam"} ${isUCL ? UCL.themeOf(className).heading : "Broadsheet"}</h3>
               <small style="color:var(--secondary);">Session: ${session} • Term: ${term} • Students: ${processedStudents.length} • Subjects: ${subjects.length}</small>
-              ${isUCL ? '<div class="ucl-legend"><span><i style="background:#ffd400"></i>Top 3</span><span><i style="background:#00c2ff"></i>Top 8</span><span><i style="background:#ff3b5c"></i>Needs help</span></div>' : ""}
+              ${isUCL ? '<div class="ucl-legend"><span><i style="background:var(--t3)"></i>Top 3</span><span><i style="background:var(--t8)"></i>Top 8</span><span><i style="background:var(--low)"></i>Needs help</span></div>' : ""}
             </div>
             <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
               <thead style="background:#f1f5f9;">${thead}</thead>
@@ -24792,11 +24836,45 @@ ANSWER: B</pre
       window.UCL = {
         CONFIG: {
           videoUrl: "", // optional intro video; "" = built-in star animation
-          introAudioUrl: "media/Ucl-intro.mp3", // the 41-second clip (plays during the intro)
-          bgAudioUrl: "media/Ucl-background.mp3", // the full version (loops quietly behind the table)
           bgVolume: 0.15, // 0 to 1 (0.15 = low)
           maxSeconds: 25, // safety limit if a file never ends
           fallbackSeconds: 12, // length of the animation when there are no media files
+          themes: {
+            SSS1: {
+              key: "ucl",
+              intro: "media/Ucl-intro.mp3",
+              bg: "media/Ucl-background.mp3",
+              sub: "CHAMPIONS BROADSHEET",
+              heading: "Champions Table",
+            },
+            SSS2: {
+              key: "uel",
+              intro: "media/uel-intro.mp3",
+              bg: "media/uel-intro.mp3",
+              sub: "EUROPA BROADSHEET",
+              heading: "Europa Table",
+            },
+          },
+        },
+
+        currentClass: "",
+
+        themeOf: function (c) {
+          return (
+            this.CONFIG.themes[
+              String(c || "")
+                .replace(/\s+/g, "")
+                .toUpperCase()
+            ] || null
+          );
+        },
+
+        // Sets the table's theme classes (call as soon as the class is known)
+        applyTheme: function (container, c) {
+          const t = this.themeOf(c);
+          this.currentClass = c;
+          container.classList.toggle("ucl-mode", !!t);
+          container.classList.toggle("uel-mode", !!t && t.key === "uel");
         },
 
         bg: null,
@@ -24814,7 +24892,7 @@ ANSWER: B</pre
             box.prepend(b);
           }
           if (!this.bg) {
-            this.bg = new Audio(this.CONFIG.bgAudioUrl);
+            this.bg = new Audio(this.themeOf(this.currentClass).bg);
             this.bg.loop = true;
             this.bg.volume = 0;
           }
@@ -24868,11 +24946,7 @@ ANSWER: B</pre
         },
 
         isUclClass: function (c) {
-          return (
-            String(c || "")
-              .replace(/\s+/g, "")
-              .toUpperCase() === "SSS1"
-          );
+          return !!this.themeOf(c);
         },
 
         playIntro: function (title, subtitle) {
@@ -24887,6 +24961,7 @@ ANSWER: B</pre
 
             const el = document.createElement("div");
             el.id = "ucl-intro";
+            el.className = (this.themeOf(title) || this.CONFIG.themes.SSS1).key;
             el.innerHTML = `
         ${
           C.videoUrl
@@ -24895,7 +24970,7 @@ ANSWER: B</pre
         }
         <div class="ucl-caption">
           <div class="ucl-big">${title}</div>
-          <div class="ucl-sub">CHAMPIONS BROADSHEET</div>
+          <div class="ucl-sub">${(this.themeOf(title) || this.CONFIG.themes.SSS1).sub}</div>
           <div class="ucl-small">${subtitle || ""}</div>
         </div>
         <button id="ucl-play" type="button">▶ Tap to play</button>
@@ -24904,7 +24979,8 @@ ANSWER: B</pre
             requestAnimationFrame(() => el.classList.add("show"));
 
             const video = el.querySelector("video");
-            const audio = C.introAudioUrl ? new Audio(C.introAudioUrl) : null;
+            const theme = this.themeOf(title) || this.CONFIG.themes.SSS1;
+            const audio = theme.intro ? new Audio(theme.intro) : null;
             const playBtn = el.querySelector("#ucl-play");
             let done = false;
             let armed = false;
